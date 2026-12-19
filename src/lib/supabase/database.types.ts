@@ -14,6 +14,8 @@ export type ItemCondition = 'like_new' | 'good' | 'fair';
 export type UserRole = 'member' | 'admin';
 export type ReportStatus = 'open' | 'resolved' | 'dismissed';
 export type AuditTargetType = 'item' | 'user' | 'report';
+export type WantedStatus = 'open' | 'fulfilled' | 'closed';
+export type OfferStatus = 'pending' | 'accepted' | 'declined' | 'withdrawn';
 
 export interface Database {
   public: {
@@ -431,6 +433,109 @@ export interface Database {
           },
         ];
       };
+      wanted_posts: {
+        Row: {
+          id: string;
+          author_id: string;
+          title: string;
+          description: string | null;
+          category_id: number | null;
+          needed_by: string | null;
+          status: WantedStatus;
+          expires_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          author_id: string;
+          title: string;
+          description?: string | null;
+          category_id?: number | null;
+          needed_by?: string | null;
+          status?: WantedStatus;
+          expires_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          author_id?: string;
+          title?: string;
+          description?: string | null;
+          category_id?: number | null;
+          needed_by?: string | null;
+          status?: WantedStatus;
+          expires_at?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'wanted_posts_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'wanted_posts_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      wanted_offers: {
+        Row: {
+          id: string;
+          wanted_id: string;
+          responder_id: string;
+          item_id: string | null;
+          message: string | null;
+          status: OfferStatus;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          wanted_id: string;
+          responder_id: string;
+          item_id?: string | null;
+          message?: string | null;
+          status?: OfferStatus;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          wanted_id?: string;
+          responder_id?: string;
+          item_id?: string | null;
+          message?: string | null;
+          status?: OfferStatus;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'wanted_offers_wanted_id_fkey';
+            columns: ['wanted_id'];
+            isOneToOne: false;
+            referencedRelation: 'wanted_posts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'wanted_offers_responder_id_fkey';
+            columns: ['responder_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'wanted_offers_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'items';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -495,10 +600,16 @@ export interface Database {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      accept_wanted_offer: {
+        Args: { p_offer_id: string };
+        Returns: Json;
+      };
     };
     Enums: {
       item_status: ItemStatus;
       request_status: RequestStatus;
+      wanted_status: WantedStatus;
+      offer_status: OfferStatus;
     };
     CompositeTypes: Record<string, never>;
   };

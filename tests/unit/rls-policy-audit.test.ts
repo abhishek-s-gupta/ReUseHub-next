@@ -181,4 +181,20 @@ describe('static RLS & storage security policy audit', () => {
       expect(phase9).toMatch(new RegExp(`revoke execute on function public\\.${fn}`, 'i'));
     }
   });
+
+  it('enables RLS, FTS index, guard triggers, and atomic accept RPC on wanted_posts & wanted_offers', () => {
+    const wanted = fs.readFileSync(
+      path.join(MIGRATIONS_DIR, '202612190011_wanted_board.sql'),
+      'utf8',
+    );
+    expect(wanted).toMatch(/alter table public\.wanted_posts enable row level security/i);
+    expect(wanted).toMatch(/alter table public\.wanted_offers enable row level security/i);
+    expect(wanted).toMatch(/revoke all on table public\.wanted_posts from anon/i);
+    expect(wanted).toMatch(/revoke all on table public\.wanted_offers from anon/i);
+    expect(wanted).toMatch(/using gin/i);
+    expect(wanted).toMatch(/to_tsvector\('english'/i);
+    expect(wanted).toMatch(/create trigger trg_guard_wanted_post_update/i);
+    expect(wanted).toMatch(/create trigger trg_guard_wanted_offer_update/i);
+    expect(wanted).toMatch(/revoke execute on function public\.accept_wanted_offer/i);
+  });
 });
