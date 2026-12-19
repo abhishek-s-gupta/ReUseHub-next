@@ -4,6 +4,7 @@ import { ForbiddenView } from '@/components/features/ForbiddenView';
 import { ItemForm } from '@/components/features/ItemForm';
 import { PhasePlaceholder } from '@/components/features/PhasePlaceholder';
 import { getCatalogLookups, getItemForEdit } from '@/lib/actions/items';
+import { isAnthropicConfigured } from '@/lib/ai/anthropic';
 
 export const metadata: Metadata = {
   title: 'Edit listing',
@@ -58,6 +59,7 @@ export default async function EditItemPage({ params }: EditItemPageProps) {
       categories={lookups.categories}
       departments={lookups.departments}
       supabaseConfigured={lookups.configured}
+      aiAvailable={isAnthropicConfigured()}
       lookupError={lookups.error}
       currentUserId={result.userId}
       initialItem={result.item}

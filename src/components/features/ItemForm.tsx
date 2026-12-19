@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Archive, ArrowRight, Check, Loader2 } from 'lucide-react';
-import { Button, Input, Select, Textarea, useToast } from '@/components/ui';
+import { AlertCircle, Archive, ArrowRight, Check, Loader2, Sparkles, Undo2 } from 'lucide-react';
+import { Button, Input, Select, Skeleton, Tag, Textarea, useToast } from '@/components/ui';
 import { PhotoDropzone, type PhotoSlotItem } from '@/components/features/PhotoDropzone';
 import { ItemPreviewCard } from '@/components/features/ItemPreviewCard';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
+import { improveDescriptionAction, suggestListingAction } from '@/lib/actions/ai-assist';
 import {
   archiveItemAction,
   createItemAction,
@@ -18,6 +19,7 @@ import {
 } from '@/lib/actions/items';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { compressImageClientSide } from '@/lib/utils/image-compress';
+import { resizeFileForAi } from '@/lib/utils/image-resize-ai';
 import {
   buildItemImagePath,
   isAllowedPhotoMime,
@@ -36,6 +38,7 @@ export interface ItemFormProps {
   lookupError?: string;
   currentUserId?: string | null;
   initialItem?: EditableItemData;
+  aiAvailable?: boolean;
 }
 
 export function ItemForm({
@@ -46,6 +49,7 @@ export function ItemForm({
   lookupError,
   currentUserId = null,
   initialItem,
+  aiAvailable = false,
 }: ItemFormProps) {
   const router = useRouter();
   const { toast } = useToast();
@@ -72,6 +76,17 @@ export function ItemForm({
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [isArchiving, setIsArchiving] = useState(false);
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [isImproving, setIsImproving] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiPersonWarning, setAiPersonWarning] = useState(false);
+  const [aiSuggestedFields, setAiSuggestedFields] = useState<
+    Partial<Record<'title' | 'categoryId' | 'condition' | 'description', boolean>>
+  >({});
+  const [aiPreviousSnapshot, setAiPreviousSnapshot] = useState<Pick<
+    ItemFormValues,
+    'title' | 'categoryId' | 'condition' | 'description'
+  > | null>(null);
   const objectUrlsRef = useRef<Set<string>>(new Set());
 
   const {
@@ -98,9 +113,10 @@ export function ItemForm({
   const watchedDepartmentId = watch('departmentId');
   const watchedCondition = watch('condition');
   const watchedPickupSpot = watch('pickupSpot');
+  const watchedDescription = watch('description');
 
   const formDirty = isDirty || photosDirty;
-  const busy = isPending || isSubmitting || isArchiving;
+  const busy = isPending || isSubmitting || isArchiving || isSuggesting || isImproving;
 
   // Warn before closing/reloading tab with unsaved edits (allow seamless redirect after successful save)
   const skipLeaveWarningRef = useRef(false);
@@ -349,6 +365,122 @@ export function ItemForm({
     router.refresh();
   };
 
+  const handleSuggestDetails = async () => {
+    const target = activeCoverPhoto ?? photos[0];
+    if (!target) return;
+
+    setAiError(null);
+    setAiPersonWarning(false);
+    setIsSuggesting(true);
+
+    try {
+      const payload =
+        target.kind === 'new' && target.file
+          ? await resizeFileForAi(target.file).then((r) => ({
+              imageBase64: r.base64,
+              mimeType: r.mimeType,
+            }))
+          : target.storagePath
+            ? { imagePath: target.storagePath }
+            : null;
+
+      if (!payload) {
+        setAiError('Upload a photo first to generate suggestions.');
+        return;
+      }
+
+      const res = await suggestListingAction(payload);
+      if (!res.ok || !res.suggestion) {
+        setAiError(res.error ?? 'Could not suggest details right now.');
+        return;
+      }
+
+      setAiPreviousSnapshot({
+        title: watchedTitle,
+        categoryId: watchedCategoryId,
+        condition: watchedCondition,
+        description: watchedDescription ?? '',
+      });
+
+      const s = res.suggestion;
+      const matchedCat = categories.find(
+        (c) => c.label.trim().toLowerCase() === s.category.trim().toLowerCase(),
+      );
+
+      setValue('title', s.title, { shouldDirty: true, shouldValidate: true });
+      if (matchedCat) {
+        setValue('categoryId', matchedCat.value, { shouldDirty: true, shouldValidate: true });
+      }
+      setValue('condition', s.condition, { shouldDirty: true, shouldValidate: true });
+      setValue('description', s.description, { shouldDirty: true, shouldValidate: true });
+
+      setAiSuggestedFields({
+        title: true,
+        categoryId: Boolean(matchedCat),
+        condition: true,
+        description: true,
+      });
+      setAiPersonWarning(Boolean(s.containsPerson));
+
+      toast({
+        title: 'AI suggestions ready',
+        description: 'Review and edit any field before saving.',
+        variant: 'success',
+      });
+    } catch {
+      setAiError('Could not analyse the photo right now. Please fill in the form manually.');
+    } finally {
+      setIsSuggesting(false);
+    }
+  };
+
+  const handleDiscardSuggestions = () => {
+    if (!aiPreviousSnapshot) return;
+    setValue('title', aiPreviousSnapshot.title, { shouldDirty: true });
+    setValue('categoryId', aiPreviousSnapshot.categoryId, { shouldDirty: true });
+    setValue('condition', aiPreviousSnapshot.condition, { shouldDirty: true });
+    setValue('description', aiPreviousSnapshot.description, { shouldDirty: true });
+    setAiSuggestedFields({});
+    setAiPreviousSnapshot(null);
+    setAiPersonWarning(false);
+    toast({ title: 'Suggestions discarded', variant: 'default', duration: 2500 });
+  };
+
+  const handleImproveDescription = async () => {
+    setAiError(null);
+    if (!watchedDescription || watchedDescription.trim().length < 5) {
+      setAiError('Add a short note first so AI can improve it.');
+      return;
+    }
+    setIsImproving(true);
+    try {
+      const res = await improveDescriptionAction({
+        title: watchedTitle.trim() || 'Campus item',
+        description: watchedDescription.trim(),
+        category: selectedCategoryName,
+      });
+      if (!res.ok || !res.description) {
+        setAiError(res.error ?? 'Could not improve description right now.');
+        return;
+      }
+      if (!aiPreviousSnapshot) {
+        setAiPreviousSnapshot({
+          title: watchedTitle,
+          categoryId: watchedCategoryId,
+          condition: watchedCondition,
+          description: watchedDescription,
+        });
+      }
+      setValue('description', res.description, { shouldDirty: true, shouldValidate: true });
+      setAiSuggestedFields((prev) => ({ ...prev, description: true }));
+      toast({ title: 'Description improved', variant: 'success', duration: 2500 });
+    } catch {
+      setAiError('Could not reach AI writing assist right now.');
+    } finally {
+      setIsImproving(false);
+    }
+  };
+
   const lookupsUnavailable = !supabaseConfigured || Boolean(lookupError);
 
   return (
@@ -443,36 +575,127 @@ export function ItemForm({
             onSetCover={handleSetCover}
           />
 
-          <Input
-            label="Item name"
-            placeholder="e.g. Arduino starter set"
-            error={errors.title?.message}
-            disabled={busy}
-            {...register('title')}
-          />
+          {/* AI Listing Assist bar (gracefully hidden when ANTHROPIC_API_KEY is unset) */}
+          {aiAvailable && photos.length > 0 ? (
+            <div className="flex flex-col gap-3 rounded-card border border-sand bg-paper p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="dark"
+                    size="sm"
+                    disabled={busy}
+                    onClick={handleSuggestDetails}
+                  >
+                    {isSuggesting ? (
+                      <Loader2
+                        className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{isSuggesting ? 'Analysing photo…' : 'Suggest details'}</span>
+                  </Button>
+
+                  {aiPreviousSnapshot ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={handleDiscardSuggestions}
+                    >
+                      <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Discard suggestions</span>
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+
+              <p className="font-sans text-[11px] leading-relaxed text-mute">
+                Your photo is analysed by AI to suggest listing details. AI output is not stored
+                unless you save the listing.
+              </p>
+
+              {isSuggesting ? (
+                <div
+                  className="space-y-2 pt-1"
+                  aria-busy="true"
+                  aria-label="Generating suggestions"
+                >
+                  <Skeleton variant="text" className="h-3.5 w-2/3" />
+                  <Skeleton variant="text" className="h-3.5 w-1/2" />
+                </div>
+              ) : null}
+
+              {aiPersonWarning ? (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-input border border-butter bg-butter/40 p-3 font-sans text-xs font-medium text-ink"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <p>
+                    This photo appears to contain a person. For campus privacy, please consider
+                    retaking it showing only the item.
+                  </p>
+                </div>
+              ) : null}
+
+              {aiError ? (
+                <p role="alert" className="font-sans text-xs font-medium text-ink">
+                  {aiError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className="flex flex-col gap-1.5">
+            {aiSuggestedFields.title ? (
+              <Tag variant="butter" className="w-fit">
+                AI suggested
+              </Tag>
+            ) : null}
+            <Input
+              label="Item name"
+              placeholder="e.g. Arduino starter set"
+              error={errors.title?.message}
+              disabled={busy}
+              {...register('title')}
+            />
+          </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Select
-              label="Category"
-              placeholder={
-                lookupsUnavailable ? 'Connect DB to load categories' : 'Select a category'
-              }
-              options={categories}
-              disabled={busy || categories.length === 0}
-              error={errors.categoryId?.message}
-              {...register('categoryId')}
-            />
+            <div className="flex flex-col gap-1.5">
+              {aiSuggestedFields.categoryId ? (
+                <Tag variant="butter" className="w-fit">
+                  AI suggested
+                </Tag>
+              ) : null}
+              <Select
+                label="Category"
+                placeholder={
+                  lookupsUnavailable ? 'Connect DB to load categories' : 'Select a category'
+                }
+                options={categories}
+                disabled={busy || categories.length === 0}
+                error={errors.categoryId?.message}
+                {...register('categoryId')}
+              />
+            </div>
 
-            <Select
-              label="Department"
-              placeholder={
-                lookupsUnavailable ? 'Connect DB to load departments' : 'Select a department'
-              }
-              options={departments}
-              disabled={busy || departments.length === 0}
-              error={errors.departmentId?.message}
-              {...register('departmentId')}
-            />
+            <div className="flex flex-col justify-end">
+              <Select
+                label="Department"
+                placeholder={
+                  lookupsUnavailable ? 'Connect DB to load departments' : 'Select a department'
+                }
+                options={departments}
+                disabled={busy || departments.length === 0}
+                error={errors.departmentId?.message}
+                {...register('departmentId')}
+              />
+            </div>
           </div>
 
           <Input
@@ -485,9 +708,12 @@ export function ItemForm({
 
           {/* Condition Pill Chips matching screenshot */}
           <fieldset className="flex flex-col gap-2">
-            <legend className="font-sans text-label font-semibold uppercase text-mute">
-              Condition
-            </legend>
+            <div className="flex flex-wrap items-center gap-2">
+              <legend className="font-sans text-label font-semibold uppercase text-mute">
+                Condition
+              </legend>
+              {aiSuggestedFields.condition ? <Tag variant="butter">AI suggested</Tag> : null}
+            </div>
             <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Condition">
               {ITEM_CONDITION_OPTIONS.map((option) => {
                 const selected = watchedCondition === option.value;
@@ -524,15 +750,45 @@ export function ItemForm({
             ) : null}
           </fieldset>
 
-          <Textarea
-            label="Notes"
-            rows={4}
-            placeholder="What's included? Anything to know?"
-            hint="Optional · up to 2,000 characters."
-            error={errors.description?.message}
-            disabled={busy}
-            {...register('description')}
-          />
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {aiSuggestedFields.description ? (
+                <Tag variant="butter" className="w-fit">
+                  AI suggested
+                </Tag>
+              ) : (
+                <span />
+              )}
+              {mode === 'edit' && aiAvailable ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy}
+                  onClick={handleImproveDescription}
+                >
+                  {isImproving ? (
+                    <Loader2
+                      className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>{isImproving ? 'Improving…' : 'Improve my description'}</span>
+                </Button>
+              ) : null}
+            </div>
+            <Textarea
+              label="Notes"
+              rows={4}
+              placeholder="What's included? Anything to know?"
+              hint="Optional · up to 2,000 characters."
+              error={errors.description?.message}
+              disabled={busy}
+              {...register('description')}
+            />
+          </div>
 
           {serverError ? (
             <div
