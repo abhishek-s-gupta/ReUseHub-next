@@ -18,6 +18,7 @@ import { Button, Card, getButtonClasses, Tag, Textarea, useToast } from '@/compo
 import { BrowseItemCard } from '@/components/features/BrowseItemCard';
 import { HandoverTimeline } from '@/components/features/HandoverTimeline';
 import { ItemGallery } from '@/components/features/ItemGallery';
+import { PickupSafetyTip } from '@/components/features/PickupSafetyTip';
 import { ReportListingButton } from '@/components/features/ReportListingButton';
 import { RequestActionButtons } from '@/components/features/RequestActionButtons';
 import { archiveItemAction } from '@/lib/actions/items';
@@ -322,6 +323,9 @@ export function ItemDetailClient({ item }: ItemDetailClientProps) {
 
           {/* Role & State-Aware Action Area */}
           <div className="mt-7 flex flex-col gap-4">
+            {item.isSignedIn && actionState !== 'owner' && item.status !== 'archived' ? (
+              <PickupSafetyTip />
+            ) : null}
             {actionState === 'owner' ? (
               <div className="rounded-card border border-sand bg-paper p-5">
                 <p className="font-sans text-label font-semibold uppercase text-mute">

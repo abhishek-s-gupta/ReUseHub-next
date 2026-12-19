@@ -60,6 +60,8 @@ export interface Database {
           is_suspended: boolean;
           suspended_at: string | null;
           suspended_reason: string | null;
+          flagged_for_review: boolean;
+          flag_reason: string | null;
           created_at: string;
         };
         Insert: {
@@ -71,6 +73,8 @@ export interface Database {
           is_suspended?: boolean;
           suspended_at?: string | null;
           suspended_reason?: string | null;
+          flagged_for_review?: boolean;
+          flag_reason?: string | null;
           created_at?: string;
         };
         Update: {
@@ -82,6 +86,8 @@ export interface Database {
           is_suspended?: boolean;
           suspended_at?: string | null;
           suspended_reason?: string | null;
+          flagged_for_review?: boolean;
+          flag_reason?: string | null;
           created_at?: string;
         };
         Relationships: [
@@ -337,7 +343,8 @@ export interface Database {
       reports: {
         Row: {
           id: string;
-          item_id: string;
+          item_id: string | null;
+          target_user_id: string | null;
           reporter_id: string;
           reason: string;
           status: ReportStatus;
@@ -348,7 +355,8 @@ export interface Database {
         };
         Insert: {
           id?: string;
-          item_id: string;
+          item_id?: string | null;
+          target_user_id?: string | null;
           reporter_id: string;
           reason: string;
           status?: ReportStatus;
@@ -359,7 +367,8 @@ export interface Database {
         };
         Update: {
           id?: string;
-          item_id?: string;
+          item_id?: string | null;
+          target_user_id?: string | null;
           reporter_id?: string;
           reason?: string;
           status?: ReportStatus;
@@ -536,6 +545,96 @@ export interface Database {
           },
         ];
       };
+      pickup_spots: {
+        Row: {
+          id: number;
+          name: string;
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          name: string;
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          name?: string;
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      user_blocks: {
+        Row: {
+          blocker_id: string;
+          blocked_id: string;
+          created_at: string;
+        };
+        Insert: {
+          blocker_id: string;
+          blocked_id: string;
+          created_at?: string;
+        };
+        Update: {
+          blocker_id?: string;
+          blocked_id?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      handover_feedback: {
+        Row: {
+          id: string;
+          handover_id: string;
+          author_id: string;
+          target_user_id: string;
+          rating: 'yes' | 'mostly' | 'no';
+          comment: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          handover_id: string;
+          author_id: string;
+          target_user_id: string;
+          rating: 'yes' | 'mostly' | 'no';
+          comment?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          handover_id?: string;
+          author_id?: string;
+          target_user_id?: string;
+          rating?: 'yes' | 'mostly' | 'no';
+          comment?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      rate_limit_events: {
+        Row: {
+          id: number;
+          user_id: string;
+          action: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          user_id: string;
+          action: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          user_id?: string;
+          action?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -603,6 +702,14 @@ export interface Database {
       accept_wanted_offer: {
         Args: { p_offer_id: string };
         Returns: Json;
+      };
+      get_owner_feedback_summary: {
+        Args: { p_owner_id: string };
+        Returns: Json;
+      };
+      check_db_rate_limit: {
+        Args: { p_action: string; p_limit: number; p_window_seconds?: number };
+        Returns: boolean;
       };
     };
     Enums: {

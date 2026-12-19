@@ -97,3 +97,11 @@ Zod validation on every server action; auth check at the top of each action; env
 
 ## Testing
 Unit: validators, state-transition helpers. E2E (Playwright): sign up → list → request → approve → confirm handover → impact counts update.
+
+## Trust, Safety & Feedback Schema (Phase 16 — Migration `0014`)
+- `public.pickup_spots`: admin-managed public campus locations (`Central Library Desk`, `Main Canteen Plaza`, etc.).
+- `public.user_blocks (blocker_id, blocked_id)`: RLS scoped to blocker/admin; `trg_block_blocked_user_request` blocks requests both ways.
+- `public.reports`: extended with nullable `item_id` and `target_user_id` (`check (item_id is not null or target_user_id is not null)`).
+- `public.handover_feedback`: private comments (`SELECT` restricted to author or admin); aggregate-only `get_owner_feedback_summary(owner_id)` returns percentage only when `totalRatings >= 3`.
+- `public.rate_limit_events` + `public.check_db_rate_limit(action, limit, window_seconds)`: DB-backed per-user hourly rate limits.
+- Triggers `trg_flag_user_on_feedback` and `trg_flag_user_on_report` set `profiles.flagged_for_review = true` automatically.

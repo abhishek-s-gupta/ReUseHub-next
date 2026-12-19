@@ -20,6 +20,7 @@ import {
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { compressImageClientSide } from '@/lib/utils/image-compress';
 import { resizeFileForAi } from '@/lib/utils/image-resize-ai';
+import { hasPrivateAddressRisk } from '@/lib/validators/safety';
 import {
   buildItemImagePath,
   isAllowedPhotoMime,
@@ -698,13 +699,28 @@ export function ItemForm({
             </div>
           </div>
 
-          <Input
-            label="Pickup spot"
-            placeholder="e.g. Block C, Lab 2"
-            error={errors.pickupSpot?.message}
-            disabled={busy}
-            {...register('pickupSpot')}
-          />
+          <div className="flex flex-col gap-2">
+            <Input
+              label="Pickup spot"
+              placeholder="e.g. Central Library Desk, Main Canteen Plaza"
+              hint="Choose a public campus location — never share a home or hostel-room address."
+              error={errors.pickupSpot?.message}
+              disabled={busy}
+              {...register('pickupSpot')}
+            />
+            {hasPrivateAddressRisk(watchedPickupSpot) ? (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-input border border-butter bg-butter/40 p-3 font-sans text-xs font-medium text-ink"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <p>
+                  Avoid sharing a home or hostel-room address. Please use a public campus location
+                  like the library, canteen, department office, or lab block.
+                </p>
+              </div>
+            ) : null}
+          </div>
 
           {/* Condition Pill Chips matching screenshot */}
           <fieldset className="flex flex-col gap-2">

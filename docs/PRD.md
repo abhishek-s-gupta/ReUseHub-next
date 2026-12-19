@@ -49,3 +49,11 @@ Payments, chat threads (use request message + notifications), multi-campus, nati
 
 ## 9. Success metrics
 Items listed, request-to-approval rate, handover completion rate, items reused per department.
+
+## Trust, Safety & Feedback (Phase 16)
+- Public campus pickup spots (`pickup_spots`, admin-managed) with warnings against home or hostel-room addresses in free text.
+- Dismissible first-request/approval campus safety reminder.
+- User blocking (`user_blocks`) preventing requests from blocked users, plus user reporting (`reports.target_user_id`).
+- Database-backed per-user hourly rate limits (`rate_limit_events` + `check_db_rate_limit`).
+- Private post-handover feedback (`handover_feedback`: `yes` / `mostly` / `no` + optional comment ≤ 200 chars), showing an aggregate "as described" percentage once ≥ 3 ratings exist.
+- Automatic admin review flagging (`profiles.flagged_for_review`) after repeated `'no'` ratings or multiple reports.
