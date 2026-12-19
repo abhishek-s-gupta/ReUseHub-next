@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { Button, Card, getButtonClasses, Tag } from '@/components/ui';
+import { captureException } from '@/lib/monitoring';
 
 export default function AppError({
   error,
@@ -13,8 +14,7 @@ export default function AppError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log runtime error digest for debugging without exposing internals in UI
-    console.error('[ReUseHub error boundary]', error.digest ?? error.message);
+    captureException(error, { source: 'app-error-boundary', digest: error.digest });
   }, [error]);
 
   return (

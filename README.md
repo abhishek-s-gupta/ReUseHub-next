@@ -4,7 +4,7 @@ Campus-only platform where students and departments pass on usable lab kits, boo
 
 **Theme:** Digital Empowerment for All · **Context:** IDEA Lab-1
 
-## Current Status — All 12 Phases Built, Tested & Audited
+## Current Status — All 13 Phases Complete (Deploy & Demo Ready)
 
 - **Phase 1:** Next.js App Router (TypeScript strict), Tailwind tokens (`src/styles/tokens.css`), `Bricolage Grotesque` + `DM Sans`, reusable UI kit (`Button`, `Card`, `Tag`, `Input`, `Select`, `Textarea`, `Skeleton`, `Toast`, `CountUp`, reduced-motion helpers), sticky navbar + wordmark footer, and editorial landing page.
 - **Phase 2 & Security Audit:** Supabase migrations (`0001`–`0003`), `handle_new_user` profile trigger, strict RLS + guard triggers on every table, `item-images` storage bucket policies, idempotent `supabase/seed.sql` (departments, categories, 3 demo users, 12 campus items), typed browser/server Supabase clients, session-refreshing middleware protecting `/list`, `/dashboard`, `/notifications`, `/saved`, and `/profile`, split-screen `/sign-in` & `/sign-up`, and SQL/unit security tests (`docs/SECURITY_AUDIT.md`).
@@ -18,6 +18,57 @@ Campus-only platform where students and departments pass on usable lab kits, boo
 - **Phase 10:** Visual polish — brand `not-found.tsx`, `error.tsx`, `global-error.tsx`, dynamic 1200×630 `opengraph-image.tsx` + Twitter card metadata, unique `<title>` per route (incl. all `/admin/*` tabs), 250ms route transitions respecting `prefers-reduced-motion`, content-shaped skeletons across all admin sub-routes, `text-wrap: balance`/`pretty` typography rules, and WCAG AA contrast hardening (`text-mute` replacing translucent `mute/70–80`).
 - **Phase 11:** Automated testing — `pnpm run check` (`lint && typecheck && test && test:e2e`), 10 Vitest unit suites (80/80 tests), and Playwright Chromium E2E suites across `desktop-1280` and `mobile-390` (`tests/e2e/landing.spec.ts`, `tests/e2e/ui-audit.spec.ts`, `tests/e2e/core-flows.spec.ts` covering flows a–h, with live Supabase lifecycle a–f automatically gated when `.env.local` is absent).
 - **Phase 12:** Final security & performance audit ([AUDIT.md](AUDIT.md)) — HTTP security headers (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `HSTS`, `COOP`), `next/image` `remotePatterns`, sliding-window server-action rate limiting, unvalidated cleanup path fix in `createItemAction`, explicit `getUser()` guards in `handover.ts`, and unit tests for headers & rate limits.
+- **Phase 13:** Production deployment & demo prep — `GET /health` monitoring route, Sentry-ready `src/lib/monitoring.ts` wired into `error.tsx` & `global-error.tsx`, idempotent presentation seed `supabase/seed_demo.sql`, 5-minute walkthrough `DEMO_SCRIPT.md`, deployment checklist, and rollback guide.
+
+## Production Deployment Guide
+
+### 1. Environment Variables Checklist
+
+Configure these in **Vercel → Project Settings → Environment Variables** (never commit `.env.local`):
+
+- `NEXT_PUBLIC_SUPABASE_URL` — your production Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — public anon key
+- `SUPABASE_SERVICE_ROLE_KEY` — server-only (used **only** by optional Edge Function)
+- `ALLOWED_EMAIL_DOMAIN` & `NEXT_PUBLIC_ALLOWED_EMAIL_DOMAIN` — e.g. `college.edu`
+- `NEXT_PUBLIC_SITE_URL` — deployed origin (e.g. `https://reusehub.vercel.app`)
+- Optional: `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN` (see `src/lib/monitoring.ts`)
+- Optional (off by default): `ENABLE_DAILY_DIGEST_EMAIL=false`, `DAILY_DIGEST_SECRET`, `RESEND_API_KEY`, `DIGEST_FROM_EMAIL`
+
+### 2. Supabase Production Setup
+
+1. Link your production project and push all migrations (`0001`–`0010`):
+   ```bash
+   supabase link --project-ref <your-project-ref>
+   supabase db push
+   ```
+2. Verify both Storage buckets exist (`item-images` ≤ 5 MB, `avatars` ≤ 2 MB, public read, own-folder write policies applied by migrations `0002`, `0003`, `0009`).
+3. In **Supabase Dashboard → Authentication → URL Configuration**:
+   - **Site URL:** `https://<your-domain>`
+   - **Redirect URLs:** `https://<your-domain>/**` and `http://localhost:3000/**`
+4. Optional **demo database only** (never run on real production user data):
+   ```bash
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/seed.sql
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/seed_demo.sql
+   ```
+5. Verify RLS, concurrency, and admin isolation:
+   ```bash
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_security.test.sql
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/handover_concurrency.test.sql
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/admin_rls.test.sql
+   ```
+
+### 3. Deploy to Vercel
+
+1. Push the repository to GitHub/GitLab and import in Vercel.
+2. Add the environment variables above, confirm build command is `pnpm run build`, and deploy.
+3. Smoke-check `https://<your-domain>/health` (expect HTTP 200 `{ "status": "ok" }`).
+4. Run a final manual walkthrough on a **phone** (`390px`): sign up with `@college.edu`, list an item with a photo, request from a second account, approve, confirm handover on both sides, verify `/impact`, and test `/admin` with an admin account.
+
+### 4. Rollback Procedure
+
+- **App rollback (Vercel):** Go to **Deployments** → pick the last known-good production deployment → **Promote to Production** (instant, zero rebuild).
+- **Database rollback:** Prefer forward-fix migrations over destructive rollbacks. For emergency recovery, restore a Point-in-Time Recovery (PITR) snapshot in **Supabase Dashboard → Database → Backups**.
+- **Optional digest kill switch:** Set `ENABLE_DAILY_DIGEST_EMAIL=false` in Supabase Edge Function secrets to immediately stop digest runs.
 
 ### Optional Daily Email Digest Edge Function
 
