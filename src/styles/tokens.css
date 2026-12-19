@@ -1,0 +1,54 @@
+/* ReUseHub Design Tokens — exact source of truth from docs/DESIGN.md */
+
+:root {
+  /* Colour tokens (exact hex values) */
+  --color-bone: #f1ece2;
+  --color-paper: #faf7f0;
+  --color-sand: #e2daca;
+  --color-ink: #16130f;
+  --color-mute: #675f54;
+  --color-persimmon: #ff5a2c;
+  --color-pine: #0f3d36;
+  --color-butter: #f4d35e;
+
+  /* RGB channels so Tailwind opacity modifiers (e.g. bg-paper/20, text-ink/80) work identically */
+  --rgb-bone: 241 236 226;
+  --rgb-paper: 250 247 240;
+  --rgb-sand: 226 218 202;
+  --rgb-ink: 22 19 15;
+  --rgb-mute: 103 95 84;
+  --rgb-persimmon: 255 90 44;
+  --rgb-pine: 15 61 54;
+  --rgb-butter: 244 211 94;
+
+  /* Subtle derived tint strictly from pine for "Available" / "Reused" status badges */
+  --color-sage-tint: rgba(15, 61, 54, 0.12);
+
+  /* Typography scale */
+  --font-size-hero: clamp(56px, 11.6vw, 168px);
+  --font-size-h2: clamp(40px, 6vw, 84px);
+  --font-size-h3: clamp(20px, 2.2vw, 34px);
+  --font-size-body: 18px;
+  --font-size-label: 12px;
+
+  /* Shape / radii */
+  --radius-input: 14px;
+  --radius-card: 24px;
+  --radius-panel: 32px;
+  --radius-panel-lg: 48px;
+  --radius-full: 9999px;
+
+  /* Elevation / layered shadows */
+  --shadow-soft: 0 1px 0 rgba(22, 19, 15, 0.04), 0 8px 24px rgba(22, 19, 15, 0.05);
+  --shadow-card: 0 1px 0 rgba(22, 19, 15, 0.05), 0 12px 32px rgba(22, 19, 15, 0.08);
+  --shadow-hover: 0 28px 48px rgba(22, 19, 15, 0.14);
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-entrance: 0.9s;
+  --duration-page: 0.25s;
+
+  /* Layout */
+  --layout-max-width: 1240px;
+  --layout-gutter: 32px;
+}

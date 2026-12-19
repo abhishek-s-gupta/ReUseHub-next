@@ -1,0 +1,98 @@
+@import '../styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: var(--color-bone);
+    color: var(--color-ink);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-bone);
+    color: var(--color-ink);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    letter-spacing: -0.04em;
+  }
+
+  /* High-visibility accessible focus rings across all interactive elements */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+@layer utilities {
+  .radial-highlight-pine {
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(244, 211, 94, 0.11), transparent 42%),
+      radial-gradient(circle at 86% 84%, rgba(255, 90, 44, 0.12), transparent 46%);
+  }
+
+  .radial-highlight-ink {
+    background-image:
+      radial-gradient(circle at 22% 18%, rgba(250, 247, 240, 0.08), transparent 48%),
+      radial-gradient(circle at 80% 82%, rgba(255, 90, 44, 0.14), transparent 45%);
+  }
+
+  .shadow-editorial {
+    box-shadow: var(--shadow-soft);
+  }
+
+  .shadow-editorial-hover {
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+/* Marquee animation — 30s linear infinite */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 30s linear infinite;
+}
+
+/* Slow continuous spin for the circular badge */
+@keyframes badge-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-badge-spin {
+  animation: badge-spin 22s linear infinite;
+}
+
+/* Respect prefers-reduced-motion: disable continuous loops */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee,
+  .animate-badge-spin {
+    animation: none !important;
+  }
+}

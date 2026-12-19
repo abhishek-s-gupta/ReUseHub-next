@@ -1,0 +1,58 @@
+import type { Metadata } from 'next';
+import { Bricolage_Grotesque, DM_Sans } from 'next/font/google';
+import { MotionConfig } from 'framer-motion';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { ToastProvider } from '@/components/ui/Toast';
+import './globals.css';
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: 'ReUseHub — Reuse everything on campus',
+    template: '%s · ReUseHub',
+  },
+  description:
+    'A campus-only platform where lab kits, books, tools and project materials move from the people who are done with them to the people who need them.',
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={`${bricolage.variable} ${dmSans.variable}`}>
+      <body className="flex min-h-screen flex-col bg-bone font-sans text-ink antialiased">
+        <MotionConfig reducedMotion="user">
+          <ToastProvider>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-pill focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-paper"
+            >
+              Skip to content
+            </a>
+            <Navbar />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+          </ToastProvider>
+        </MotionConfig>
+      </body>
+    </html>
+  );
+}
