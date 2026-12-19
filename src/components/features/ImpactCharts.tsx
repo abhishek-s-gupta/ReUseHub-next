@@ -179,7 +179,10 @@ export function ImpactCharts({ data }: ImpactChartsProps) {
         </h2>
 
         <div className="my-6">
-          <p className="font-display text-[clamp(64px,7vw,92px)] font-extrabold leading-none tracking-[-0.05em] text-ink">
+          <p
+            data-testid="campus-impact-total"
+            className="font-display text-[clamp(64px,7vw,92px)] font-extrabold leading-none tracking-[-0.05em] text-ink"
+          >
             <CountUp value={data.campusTotal} />
           </p>
           <p className="mt-3 font-sans text-sm font-medium leading-relaxed text-ink/85">

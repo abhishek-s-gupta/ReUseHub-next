@@ -34,7 +34,7 @@ test.describe('Phase 1 landing page & navigation', () => {
     await page.getByRole('link', { name: 'ReUseHub home' }).click();
     await expect(page).toHaveURL(/\/$/);
 
-    await page.getByRole('link', { name: 'List an item' }).first().click();
+    await page.locator('a[href="/list"]:visible').first().click();
     await expect(page).toHaveURL(/\/list$/);
 
     await page.getByRole('link', { name: 'ReUseHub home' }).click();

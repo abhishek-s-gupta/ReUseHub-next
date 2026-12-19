@@ -4,7 +4,7 @@ Campus-only platform where students and departments pass on usable lab kits, boo
 
 **Theme:** Digital Empowerment for All · **Context:** IDEA Lab-1
 
-## Current Status — Phases 1–10 Built
+## Current Status — All 11 Phases Built & Tested
 
 - **Phase 1:** Next.js App Router (TypeScript strict), Tailwind tokens (`src/styles/tokens.css`), `Bricolage Grotesque` + `DM Sans`, reusable UI kit (`Button`, `Card`, `Tag`, `Input`, `Select`, `Textarea`, `Skeleton`, `Toast`, `CountUp`, reduced-motion helpers), sticky navbar + wordmark footer, and editorial landing page.
 - **Phase 2 & Security Audit:** Supabase migrations (`0001`–`0003`), `handle_new_user` profile trigger, strict RLS + guard triggers on every table, `item-images` storage bucket policies, idempotent `supabase/seed.sql` (departments, categories, 3 demo users, 12 campus items), typed browser/server Supabase clients, session-refreshing middleware protecting `/list`, `/dashboard`, `/notifications`, `/saved`, and `/profile`, split-screen `/sign-in` & `/sign-up`, and SQL/unit security tests (`docs/SECURITY_AUDIT.md`).
@@ -16,6 +16,7 @@ Campus-only platform where students and departments pass on usable lab kits, boo
 - **Phase 8:** Live `NotificationBell` dropdown (Supabase Realtime + unread badge + mark one/all read), paginated `/notifications`, `/saved` with optimistic unsave, `/profile` with name/department edit, `avatars` bucket upload (`0009`, <= 2 MB), own listings & reuse count, and optional `supabase/functions/daily-digest` Edge Function behind `ENABLE_DAILY_DIGEST_EMAIL=false` (off by default).
 - **Phase 9:** Server-guarded `/admin` console (`role=admin` enforced in layout, RPCs, and RLS): platform stats (`/admin`), searchable listings archive/remove (`/admin/listings`), user suspend/unsuspend (`/admin/users`), reports queue (`/admin/reports`), immutable append-only `audit_logs` (`/admin/audit`), `Report listing` inline form on `/items/[id]`, migration `0010`, and `supabase/tests/admin_rls.test.sql`.
 - **Phase 10:** Visual polish — brand `not-found.tsx`, `error.tsx`, `global-error.tsx`, dynamic 1200×630 `opengraph-image.tsx` + Twitter card metadata, unique `<title>` per route (incl. all `/admin/*` tabs), 250ms route transitions respecting `prefers-reduced-motion`, content-shaped skeletons across all admin sub-routes, `text-wrap: balance`/`pretty` typography rules, and WCAG AA contrast hardening (`text-mute` replacing translucent `mute/70–80`).
+- **Phase 11:** Automated testing — `pnpm run check` (`lint && typecheck && test && test:e2e`), 10 Vitest unit suites (80/80 tests), and Playwright Chromium E2E suites across `desktop-1280` and `mobile-390` (`tests/e2e/landing.spec.ts`, `tests/e2e/ui-audit.spec.ts`, `tests/e2e/core-flows.spec.ts` covering flows a–h, with live Supabase lifecycle a–f automatically gated when `.env.local` is absent).
 
 ### Optional Daily Email Digest Edge Function
 
@@ -87,7 +88,8 @@ Demo accounts seeded in `supabase/seed.sql` (**local dev only**):
 | `pnpm format`       | Format files with Prettier                     |
 | `pnpm format:check` | Verify Prettier formatting                     |
 | `pnpm test`         | Run Vitest unit tests                          |
-| `pnpm test:e2e`     | Run Playwright E2E tests                       |
+| `pnpm test:e2e`     | Run Playwright E2E tests (1280px & 390px)      |
+| `pnpm run check`    | Run lint, typecheck, unit tests & E2E tests    |
 
 ## Project Structure
 
