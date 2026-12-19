@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { checkRateLimit } from '@/lib/utils/rate-limit';
 import { reportListingSchema } from '@/lib/validators/admin';
 
 export interface ReportActionResult {
@@ -42,6 +43,15 @@ export async function reportListingAction(input: {
       ok: false,
       code: 'UNAUTHORIZED',
       error: 'Please sign in to report a listing.',
+    };
+  }
+
+  const rate = checkRateLimit(`report-listing:${user.id}`, 5, 60_000);
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      code: 'ERROR',
+      error: 'Too many reports submitted recently. Please wait a minute and try again.',
     };
   }
 

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { isValidAvatarPath } from '@/lib/utils/notifications';
+import { checkRateLimit } from '@/lib/utils/rate-limit';
 
 const updateProfileSchema = z.object({
   fullName: z
@@ -65,6 +66,11 @@ export async function updateProfileAction(input: {
 
   if (authError || !user) {
     return { ok: false, error: 'Please sign in first.' };
+  }
+
+  const rate = checkRateLimit(`update-profile:${user.id}`, 15, 60_000);
+  if (!rate.allowed) {
+    return { ok: false, error: 'Too many profile updates. Please wait a minute and try again.' };
   }
 
   const { fullName, departmentId, avatarPath, previousAvatarPath } = parsed.data;

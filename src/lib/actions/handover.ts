@@ -44,6 +44,13 @@ export async function approveRequestAction(requestId: string): Promise<HandoverA
     return { ok: false, code: 'UNCONFIGURED', error: 'Supabase is not configured yet.' };
   }
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { ok: false, code: 'UNAUTHORIZED', error: 'Please sign in to approve requests.' };
+  }
+
   const { data, error } = await supabase.rpc('approve_request', {
     p_request_id: parsed.data.requestId,
   });
@@ -73,6 +80,13 @@ export async function declineRequestAction(requestId: string): Promise<HandoverA
     return { ok: false, code: 'UNCONFIGURED', error: 'Supabase is not configured yet.' };
   }
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { ok: false, code: 'UNAUTHORIZED', error: 'Please sign in to decline requests.' };
+  }
+
   const { data, error } = await supabase.rpc('decline_request', {
     p_request_id: parsed.data.requestId,
   });
@@ -100,6 +114,13 @@ export async function confirmHandoverAction(requestId: string): Promise<Handover
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     return { ok: false, code: 'UNCONFIGURED', error: 'Supabase is not configured yet.' };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { ok: false, code: 'UNAUTHORIZED', error: 'Please sign in to confirm handovers.' };
   }
 
   const { data, error } = await supabase.rpc('confirm_handover', {

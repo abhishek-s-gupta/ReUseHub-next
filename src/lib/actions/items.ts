@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { ItemCondition, ItemStatus } from '@/lib/supabase/database.types';
+import { checkRateLimit } from '@/lib/utils/rate-limit';
 import {
   createItemServerSchema,
   isValidOwnedItemImagePath,
@@ -148,6 +149,15 @@ export async function createItemAction(input: CreateItemServerInput): Promise<It
     };
   }
 
+  const rate = checkRateLimit(`create-item:${user.id}`, 10, 60_000);
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      code: 'SERVER_ERROR',
+      error: 'You are posting too quickly. Please wait a minute before listing another item.',
+    };
+  }
+
   const {
     itemId,
     title,
@@ -160,16 +170,17 @@ export async function createItemAction(input: CreateItemServerInput): Promise<It
   } = parsed.data;
 
   // Verify every photo path strictly belongs to {user.id}/{itemId}/ (defense in depth on top of RLS)
-  for (const path of imagePaths) {
-    if (!isValidOwnedItemImagePath(path, user.id, itemId)) {
-      await cleanupStoragePaths(supabase, imagePaths);
-      return {
-        ok: false,
-        code: 'VALIDATION',
-        error: 'One or more uploaded photo paths are invalid.',
-        fieldErrors: { photos: 'Please re-upload your photos and try again.' },
-      };
+  const ownedPaths = imagePaths.filter((path) => isValidOwnedItemImagePath(path, user.id, itemId));
+  if (ownedPaths.length !== imagePaths.length) {
+    if (ownedPaths.length > 0) {
+      await cleanupStoragePaths(supabase, ownedPaths);
     }
+    return {
+      ok: false,
+      code: 'VALIDATION',
+      error: 'One or more uploaded photo paths are invalid.',
+      fieldErrors: { photos: 'Please re-upload your photos and try again.' },
+    };
   }
 
   let itemInserted = false;

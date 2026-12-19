@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { checkRateLimit } from '@/lib/utils/rate-limit';
 import { parseRpcErrorMessage } from '@/lib/validators/handover';
 import {
   cancelRequestSchema,
@@ -59,6 +60,15 @@ export async function createRequestAction(input: CreateRequestInput): Promise<Re
       ok: false,
       code: 'UNAUTHORIZED',
       error: 'Please sign in to request this item.',
+    };
+  }
+
+  const rate = checkRateLimit(`create-request:${user.id}`, 20, 60_000);
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      code: 'CONFLICT',
+      error: 'Too many requests in a short time. Please wait a minute and try again.',
     };
   }
 
