@@ -17,7 +17,7 @@
   body {
     background-color: var(--color-bone);
     color: var(--color-ink);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1,
@@ -26,6 +26,22 @@
   h4 {
     font-family: var(--font-display), system-ui, sans-serif;
     letter-spacing: -0.04em;
+  }
+
+  /* Ensure custom chevrons in <Select> never duplicate native arrows (incl. Chromium ::picker-icon) */
+  select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+  }
+
+  select::-ms-expand {
+    display: none;
+  }
+
+  select::picker-icon {
+    display: none;
   }
 
   /* High-visibility accessible focus rings across all interactive elements */

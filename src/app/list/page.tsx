@@ -1,17 +1,25 @@
 import type { Metadata } from 'next';
-import { PhasePlaceholder } from '@/components/features/PhasePlaceholder';
+import { ItemForm } from '@/components/features/ItemForm';
+import { getCurrentUserSummary } from '@/lib/actions/auth';
+import { getCatalogLookups } from '@/lib/actions/items';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'List an item',
 };
 
-export default function ListItemPage() {
+export default async function ListItemPage() {
+  const [lookups, user] = await Promise.all([getCatalogLookups(), getCurrentUserSummary()]);
+
   return (
-    <PhasePlaceholder
-      phase="Arriving in Phase 3"
-      title="List it."
-      accent="Let it go."
-      description="Photo upload (drag-and-drop + picker), Zod + React Hook Form validation, live preview card, and authenticated Supabase creation will be built here in Phase 3."
+    <ItemForm
+      mode="create"
+      categories={lookups.categories}
+      departments={lookups.departments}
+      supabaseConfigured={lookups.configured}
+      lookupError={lookups.error}
+      currentUserId={user?.id ?? null}
     />
   );
 }

@@ -38,8 +38,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           id={selectId}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
+          style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
           className={cn(
-            'min-h-[46px] w-full appearance-none rounded-input border border-sand bg-paper py-2.5 pl-4 pr-10 font-sans text-base text-ink',
+            'min-h-[46px] w-full appearance-none rounded-input border border-sand bg-paper bg-none py-2.5 pl-4 pr-10 font-sans text-base text-ink',
             'shadow-sm transition-colors duration-150',
             'focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15',
             'disabled:cursor-not-allowed disabled:opacity-60',
