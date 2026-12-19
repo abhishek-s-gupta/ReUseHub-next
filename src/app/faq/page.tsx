@@ -4,9 +4,18 @@ import { Card, getButtonClasses, Tag } from '@/components/ui';
 import { FaqAccordion, type FaqItem } from '@/components/features/FaqAccordion';
 import { siteConfig } from '@/config/site';
 
+const PAGE_TITLE = 'FAQ';
+const PAGE_DESCRIPTION = `Answers to common questions about listing, requesting, safety, and impact on ${siteConfig.name}.`;
+
 export const metadata: Metadata = {
-  title: 'FAQ',
-  description: `Answers to common questions about listing, requesting, safety, and impact on ${siteConfig.name}.`,
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: '/faq' },
+  openGraph: {
+    title: `${PAGE_TITLE} · ${siteConfig.name}`,
+    description: PAGE_DESCRIPTION,
+    url: '/faq',
+  },
 };
 
 const FAQ_ITEMS: readonly FaqItem[] = [
@@ -74,7 +83,7 @@ const FAQ_ITEMS: readonly FaqItem[] = [
 export default function FaqPage() {
   return (
     <section className="mx-auto w-full max-w-[920px] px-5 pb-24 pt-8 sm:px-8 sm:pt-12">
-      <Tag variant="butter">Help center</Tag>
+      <Tag variant="butter">Questions &amp; answers</Tag>
       <h1 className="mt-4 font-display text-[clamp(40px,6vw,72px)] font-extrabold leading-[0.94] tracking-[-0.045em] text-ink">
         Frequently asked <span className="text-persimmon">questions.</span>
       </h1>
@@ -95,7 +104,14 @@ export default function FaqPage() {
         <div>
           <h2 className="font-display text-xl font-extrabold text-ink">Still have a question?</h2>
           <p className="mt-1 font-sans text-sm text-ink/85">
-            Drop us a note via the contact form or email {siteConfig.supportEmail}.
+            Drop us a note via the contact form or email{' '}
+            <a
+              href={`mailto:${siteConfig.supportEmail}`}
+              className="font-semibold text-ink underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              {siteConfig.supportEmail}
+            </a>
+            .
           </p>
         </div>
         <Link href="/contact" className={getButtonClasses({ variant: 'dark', size: 'md' })}>

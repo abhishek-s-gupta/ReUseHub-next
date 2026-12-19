@@ -4,9 +4,18 @@ import { EyeOff, Flag, MapPin, ShieldCheck, Sun, UserX } from 'lucide-react';
 import { Card, getButtonClasses, Tag } from '@/components/ui';
 import { siteConfig } from '@/config/site';
 
+const PAGE_TITLE = 'Safety tips';
+const PAGE_DESCRIPTION = `Public campus pickup tips, what not to share, and how to report unsafe listings or behaviour on ${siteConfig.name}.`;
+
 export const metadata: Metadata = {
-  title: 'Safety tips',
-  description: `Public campus pickup tips, what not to share, and how to report unsafe listings or behaviour on ${siteConfig.name}.`,
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: '/safety' },
+  openGraph: {
+    title: `${PAGE_TITLE} · ${siteConfig.name}`,
+    description: PAGE_DESCRIPTION,
+    url: '/safety',
+  },
 };
 
 const PICKUP_TIPS = [
@@ -121,13 +130,17 @@ export default function SafetyPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/guidelines"
-              className={getButtonClasses({ variant: 'primary', size: 'sm' })}
+              className={getButtonClasses({
+                variant: 'primary',
+                size: 'sm',
+                className: 'focus-visible:outline-butter',
+              })}
             >
               Read guidelines
             </Link>
             <Link
               href="/contact"
-              className="inline-flex min-h-[44px] items-center rounded-pill border border-paper/30 px-4 font-sans text-sm font-semibold text-paper transition-colors hover:bg-paper/10"
+              className="inline-flex min-h-[44px] items-center rounded-pill border border-paper/45 px-4 font-sans text-sm font-semibold text-paper transition-colors hover:bg-paper/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
             >
               Contact admins
             </Link>

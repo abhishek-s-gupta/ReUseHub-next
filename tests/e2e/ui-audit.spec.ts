@@ -127,22 +127,46 @@ test.describe('Phase 11 UI & BUTTON_AUDIT walkthrough', () => {
     await page.getByRole('link', { name: /Read community guidelines/i }).click();
     await expect(page).toHaveURL(/\/guidelines$/);
 
-    // Report a problem opens the in-app feedback modal
+    // Report a problem opens the in-app feedback modal, moves focus in, and restores focus on Escape
     await page.goto('/');
     await footer.scrollIntoViewIfNeeded();
-    await footer.getByRole('button', { name: 'Report a problem' }).click();
-    await expect(page.getByRole('form', { name: /send feedback/i })).toBeVisible();
-    await page.getByRole('button', { name: /close feedback form/i }).click();
+    const reportBtn = footer.getByRole('button', { name: 'Report a problem' });
+    await reportBtn.focus();
+    await page.keyboard.press('Enter');
+    const feedbackForm = page.getByRole('form', { name: /send feedback/i });
+    await expect(feedbackForm).toBeVisible();
+    await expect(feedbackForm.locator('textarea')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(feedbackForm).toBeHidden();
+    await expect(reportBtn).toBeFocused();
 
-    // FAQ keyboard-accessible accordion
+    // FAQ keyboard-accessible accordion: aria-controls always resolves, ArrowDown + Enter work
     await page.goto('/faq');
+    const firstQuestion = page.getByRole('button', {
+      name: /who can create an account/i,
+    });
     const secondQuestion = page.getByRole('button', {
       name: /does anything cost money/i,
     });
-    await secondQuestion.focus();
+    const secondPanelId = await secondQuestion.getAttribute('aria-controls');
+    expect(secondPanelId).toBeTruthy();
+    await expect(page.locator(`#${secondPanelId}`)).toHaveAttribute('role', 'region');
+    await expect(page.locator(`#${secondPanelId}`)).toBeHidden();
+
+    await firstQuestion.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(secondQuestion).toBeFocused();
     await expect(secondQuestion).toHaveAttribute('aria-expanded', 'false');
     await page.keyboard.press('Enter');
     await expect(secondQuestion).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator(`#${secondPanelId}`)).toBeVisible();
+
+    // /how-it-works Browse items CTA inside dark pine card uses light text (not ink-on-pine)
+    await page.goto('/how-it-works');
+    const browseCtaColor = await page
+      .locator('main a[href="/browse"]')
+      .evaluate((el) => window.getComputedStyle(el).color);
+    expect(browseCtaColor).not.toBe('rgb(22, 19, 15)');
 
     // Contact form inline Zod validation
     await page.goto('/contact');

@@ -3,9 +3,18 @@ import Link from 'next/link';
 import { Card } from '@/components/ui';
 import { siteConfig } from '@/config/site';
 
+const PAGE_TITLE = 'Privacy notice';
+const PAGE_DESCRIPTION = `What data ${siteConfig.name} stores, who can see it, and how to delete your account.`;
+
 export const metadata: Metadata = {
-  title: 'Privacy notice',
-  description: `What data ${siteConfig.name} stores, who can see it, and how to delete your account.`,
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: '/privacy' },
+  openGraph: {
+    title: `${PAGE_TITLE} · ${siteConfig.name}`,
+    description: PAGE_DESCRIPTION,
+    url: '/privacy',
+  },
 };
 
 export default function PrivacyPage() {

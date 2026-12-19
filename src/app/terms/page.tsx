@@ -3,9 +3,18 @@ import Link from 'next/link';
 import { Card } from '@/components/ui';
 import { siteConfig } from '@/config/site';
 
+const PAGE_TITLE = 'Terms of use';
+const PAGE_DESCRIPTION = `Plain-language terms of use and community rules for ${siteConfig.name}.`;
+
 export const metadata: Metadata = {
-  title: 'Terms of use',
-  description: `Plain-language terms of use and community rules for ${siteConfig.name}.`,
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: '/terms' },
+  openGraph: {
+    title: `${PAGE_TITLE} · ${siteConfig.name}`,
+    description: PAGE_DESCRIPTION,
+    url: '/terms',
+  },
 };
 
 export default function TermsPage() {

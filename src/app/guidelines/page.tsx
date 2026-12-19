@@ -4,9 +4,18 @@ import { Ban, CheckCircle2, Flag } from 'lucide-react';
 import { Card, getButtonClasses, Tag } from '@/components/ui';
 import { ALLOWED_ITEMS_EXAMPLES, PROHIBITED_ITEMS, siteConfig } from '@/config/site';
 
+const PAGE_TITLE = 'Community guidelines';
+const PAGE_DESCRIPTION = `What can and cannot be listed on ${siteConfig.name} — including prohibited categories and reporting rules.`;
+
 export const metadata: Metadata = {
-  title: 'Community guidelines',
-  description: `What can and cannot be listed on ${siteConfig.name} — including prohibited categories and reporting rules.`,
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: '/guidelines' },
+  openGraph: {
+    title: `${PAGE_TITLE} · ${siteConfig.name}`,
+    description: PAGE_DESCRIPTION,
+    url: '/guidelines',
+  },
 };
 
 export default function GuidelinesPage() {
@@ -100,12 +109,19 @@ export default function GuidelinesPage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href="/safety" className={getButtonClasses({ variant: 'primary', size: 'md' })}>
+          <Link
+            href="/safety"
+            className={getButtonClasses({
+              variant: 'primary',
+              size: 'md',
+              className: 'focus-visible:outline-butter',
+            })}
+          >
             Safety tips
           </Link>
           <Link
             href="/terms"
-            className="inline-flex min-h-[44px] items-center rounded-pill border border-paper/30 px-5 font-sans text-sm font-semibold text-paper transition-colors hover:bg-paper/10"
+            className="inline-flex min-h-[44px] items-center rounded-pill border border-paper/45 px-5 font-sans text-sm font-semibold text-paper transition-colors hover:bg-paper/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
           >
             Terms of use
           </Link>

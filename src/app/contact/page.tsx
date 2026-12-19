@@ -5,9 +5,18 @@ import { Card, Tag } from '@/components/ui';
 import { ContactForm } from '@/components/features/ContactForm';
 import { siteConfig } from '@/config/site';
 
+const PAGE_TITLE = 'Contact';
+const PAGE_DESCRIPTION = `Get in touch with the ${siteConfig.name} campus team, report a problem, or find our pickup hub details.`;
+
 export const metadata: Metadata = {
-  title: 'Contact',
-  description: `Get in touch with the ${siteConfig.name} campus team, report a problem, or find our pickup hub details.`,
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: '/contact' },
+  openGraph: {
+    title: `${PAGE_TITLE} · ${siteConfig.name}`,
+    description: PAGE_DESCRIPTION,
+    url: '/contact',
+  },
 };
 
 export default function ContactPage() {
@@ -44,7 +53,7 @@ export default function ContactPage() {
                   <dd className="mt-0.5">
                     <a
                       href={`mailto:${siteConfig.supportEmail}`}
-                      className="font-semibold text-paper underline decoration-persimmon underline-offset-4 hover:text-butter"
+                      className="font-semibold text-paper underline decoration-persimmon underline-offset-4 hover:text-butter focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
                     >
                       {siteConfig.supportEmail}
                     </a>

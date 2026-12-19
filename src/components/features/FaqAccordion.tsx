@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 export interface FaqItem {
@@ -71,24 +71,18 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
               </button>
             </h2>
 
-            <AnimatePresence initial={false}>
-              {isOpen ? (
-                <motion.div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={triggerId}
-                  initial={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                  animate={prefersReduced ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
-                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                  transition={{ duration: prefersReduced ? 0.01 : 0.2, ease: [0.2, 0.7, 0.2, 1] }}
-                  className="overflow-hidden"
-                >
-                  <p className="px-6 pb-6 font-sans text-sm leading-relaxed text-mute sm:px-8 sm:text-base">
-                    {item.answer}
-                  </p>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
+            {/* Keep region mounted with hidden so aria-controls always references a valid DOM id */}
+            <div id={panelId} role="region" aria-labelledby={triggerId} hidden={!isOpen}>
+              <motion.p
+                key={`${item.id}-${isOpen ? 'open' : 'closed'}`}
+                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: prefersReduced ? 0.01 : 0.18, ease: [0.2, 0.7, 0.2, 1] }}
+                className="px-6 pb-6 font-sans text-sm leading-relaxed text-mute sm:px-8 sm:text-base"
+              >
+                {item.answer}
+              </motion.p>
+            </div>
           </div>
         );
       })}

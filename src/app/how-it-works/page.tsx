@@ -6,9 +6,18 @@ import { ItemIllustration } from '@/components/features/ItemIllustrations';
 import { siteConfig } from '@/config/site';
 import type { ItemIllustrationKind } from '@/lib/data/sample-landing';
 
+const PAGE_TITLE = 'How it works';
+const PAGE_DESCRIPTION = `Four simple steps to list, discover, request, and hand over usable campus items on ${siteConfig.name}.`;
+
 export const metadata: Metadata = {
-  title: 'How it works',
-  description: `Four simple steps to list, discover, request, and hand over usable campus items on ${siteConfig.name}.`,
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: '/how-it-works' },
+  openGraph: {
+    title: `${PAGE_TITLE} · ${siteConfig.name}`,
+    description: PAGE_DESCRIPTION,
+    url: '/how-it-works',
+  },
 };
 
 const STEPS: readonly {
@@ -17,7 +26,6 @@ const STEPS: readonly {
   summary: string;
   detail: string;
   illustration: ItemIllustrationKind;
-  accent: 'butter' | 'pine' | 'persimmon' | 'paper';
 }[] = [
   {
     number: '01',
@@ -26,7 +34,6 @@ const STEPS: readonly {
     detail:
       'Optional AI assist can draft details from your cover photo, and a live preview shows exactly how classmates will see your listing.',
     illustration: 'drawing-kit',
-    accent: 'butter',
   },
   {
     number: '02',
@@ -35,7 +42,6 @@ const STEPS: readonly {
     detail:
       'Need something specific that is not listed yet? Post it on the Wanted board and we will notify you if a matching item arrives.',
     illustration: 'arduino',
-    accent: 'pine',
   },
   {
     number: '03',
@@ -44,7 +50,6 @@ const STEPS: readonly {
     detail:
       'Approving one request automatically reserves the item, declines pending duplicates, and notifies everyone involved.',
     illustration: 'calculator',
-    accent: 'persimmon',
   },
   {
     number: '04',
@@ -53,7 +58,6 @@ const STEPS: readonly {
     detail:
       'Once both people confirm, the item moves to the reuse log, campus impact numbers update, and you can share quick private feedback.',
     illustration: 'textbooks',
-    accent: 'paper',
   },
 ];
 
@@ -85,7 +89,7 @@ export default function HowItWorksPage() {
             </div>
             <div className="flex flex-1 flex-col p-6 sm:p-8">
               <div className="flex items-center gap-3">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-persimmon font-display text-sm font-extrabold text-ink">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-persimmon font-display text-sm font-extrabold text-ink">
                   {step.number}
                 </span>
                 <h2 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-ink">
@@ -115,11 +119,21 @@ export default function HowItWorksPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href="/list" className={getButtonClasses({ variant: 'primary', size: 'lg' })}>
+          <Link
+            href="/list"
+            className={getButtonClasses({
+              variant: 'primary',
+              size: 'lg',
+              className: 'focus-visible:outline-butter',
+            })}
+          >
             <span>List an item</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <Link href="/browse" className={getButtonClasses({ variant: 'outline', size: 'lg' })}>
+          <Link
+            href="/browse"
+            className="inline-flex min-h-[48px] items-center justify-center rounded-pill border border-paper/45 px-7 py-3 font-sans text-base font-semibold text-paper transition-colors hover:bg-paper/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
+          >
             Browse items
           </Link>
         </div>
