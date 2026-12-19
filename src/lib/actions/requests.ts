@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { parseRpcErrorMessage } from '@/lib/validators/handover';
 import {
   cancelRequestSchema,
   createRequestSchema,
@@ -149,44 +150,19 @@ export async function cancelRequestAction(input: CancelRequestInput): Promise<Re
     return { ok: false, code: 'UNCONFIGURED', error: 'Supabase is not configured yet.' };
   }
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  const { error } = await supabase.rpc('cancel_request', {
+    p_request_id: parsed.data.requestId,
+  });
 
-  if (authError || !user) {
-    return { ok: false, code: 'UNAUTHORIZED', error: 'Please sign in first.' };
-  }
-
-  const { data: existing, error: fetchError } = await supabase
-    .from('requests')
-    .select('id, requester_id, status')
-    .eq('id', parsed.data.requestId)
-    .maybeSingle();
-
-  if (fetchError || !existing) {
-    return { ok: false, code: 'NOT_FOUND', error: 'Request not found.' };
-  }
-
-  if (existing.requester_id !== user.id) {
-    return { ok: false, code: 'FORBIDDEN', error: 'You can only cancel your own request.' };
-  }
-
-  if (existing.status !== 'pending' && existing.status !== 'approved') {
-    return { ok: false, code: 'CONFLICT', error: 'This request can no longer be cancelled.' };
-  }
-
-  const { error: updateError } = await supabase
-    .from('requests')
-    .update({ status: 'cancelled' })
-    .eq('id', parsed.data.requestId);
-
-  if (updateError) {
-    return { ok: false, code: 'SERVER_ERROR', error: 'Could not cancel your request right now.' };
+  if (error) {
+    const mapped = parseRpcErrorMessage(error.message);
+    return { ok: false, code: mapped.code, error: mapped.message };
   }
 
   revalidatePath(`/items/${parsed.data.itemId}`);
+  revalidatePath('/browse');
   revalidatePath('/dashboard');
+  revalidatePath('/notifications');
 
   return { ok: true, requestId: parsed.data.requestId };
 }

@@ -24,6 +24,20 @@ export interface UserRequestSummary {
   status: RequestStatus;
   message: string | null;
   createdAt: string;
+  ownerConfirmedAt: string | null;
+  requesterConfirmedAt: string | null;
+  completedAt: string | null;
+}
+
+export interface OwnerActionableRequest {
+  id: string;
+  requesterName: string;
+  message: string | null;
+  status: RequestStatus;
+  createdAt: string;
+  ownerConfirmedAt: string | null;
+  requesterConfirmedAt: string | null;
+  completedAt: string | null;
 }
 
 export interface ItemDetailRecord {
@@ -44,6 +58,7 @@ export interface ItemDetailRecord {
   isAdmin: boolean;
   isSaved: boolean;
   userRequest: UserRequestSummary | null;
+  ownerRequests: OwnerActionableRequest[];
   pendingRequestCount: number;
   similarItems: BrowseItemRecord[];
 }
@@ -126,8 +141,8 @@ export async function getItemDetail(id: string): Promise<ItemDetailLoadResult> {
       return { state: 'not_found' };
     }
 
-    // Fetch owner profile, owner reuse count, user request, saved state, request count, similar items in parallel
-    const [ownerRes, reusedCountRes, userReqRes, savedRes, reqCountRes, similarRes] =
+    // Fetch owner profile, owner reuse count, user request, saved state, owner requests, similar items in parallel
+    const [ownerRes, reusedCountRes, userReqRes, savedRes, ownerReqsRes, similarRes] =
       await Promise.all([
         supabase
           .from('profiles')
@@ -142,7 +157,9 @@ export async function getItemDetail(id: string): Promise<ItemDetailLoadResult> {
         user && !isOwner
           ? supabase
               .from('requests')
-              .select('id, status, message, created_at')
+              .select(
+                'id, status, message, created_at, handovers ( owner_confirmed_at, requester_confirmed_at, completed_at )',
+              )
               .eq('item_id', item.id)
               .eq('requester_id', user.id)
               .maybeSingle()
@@ -158,10 +175,13 @@ export async function getItemDetail(id: string): Promise<ItemDetailLoadResult> {
         isOwner || isAdmin
           ? supabase
               .from('requests')
-              .select('id', { count: 'exact', head: true })
+              .select(
+                'id, status, message, created_at, profiles:requester_id ( full_name ), handovers ( owner_confirmed_at, requester_confirmed_at, completed_at )',
+              )
               .eq('item_id', item.id)
-              .eq('status', 'pending')
-          : Promise.resolve({ count: 0 }),
+              .in('status', ['pending', 'approved'])
+              .order('created_at', { ascending: false })
+          : Promise.resolve({ data: [] }),
         item.category_id
           ? supabase
               .from('items')
@@ -233,14 +253,79 @@ export async function getItemDetail(id: string): Promise<ItemDetailLoadResult> {
       };
     });
 
-    const userRequest: UserRequestSummary | null = userReqRes.data
+    const rawUserReq = userReqRes.data as {
+      id: string;
+      status: RequestStatus;
+      message: string | null;
+      created_at: string;
+      handovers:
+        | {
+            owner_confirmed_at: string | null;
+            requester_confirmed_at: string | null;
+            completed_at: string | null;
+          }
+        | {
+            owner_confirmed_at: string | null;
+            requester_confirmed_at: string | null;
+            completed_at: string | null;
+          }[]
+        | null;
+    } | null;
+
+    const userHo = rawUserReq
+      ? Array.isArray(rawUserReq.handovers)
+        ? rawUserReq.handovers[0]
+        : rawUserReq.handovers
+      : null;
+
+    const userRequest: UserRequestSummary | null = rawUserReq
       ? {
-          id: userReqRes.data.id,
-          status: userReqRes.data.status,
-          message: userReqRes.data.message,
-          createdAt: userReqRes.data.created_at,
+          id: rawUserReq.id,
+          status: rawUserReq.status,
+          message: rawUserReq.message,
+          createdAt: rawUserReq.created_at,
+          ownerConfirmedAt: userHo?.owner_confirmed_at ?? null,
+          requesterConfirmedAt: userHo?.requester_confirmed_at ?? null,
+          completedAt: userHo?.completed_at ?? null,
         }
       : null;
+
+    const ownerRequests: OwnerActionableRequest[] = ((ownerReqsRes.data ?? []) as unknown[]).map(
+      (raw) => {
+        const r = raw as {
+          id: string;
+          status: RequestStatus;
+          message: string | null;
+          created_at: string;
+          profiles: { full_name: string } | null;
+          handovers:
+            | {
+                owner_confirmed_at: string | null;
+                requester_confirmed_at: string | null;
+                completed_at: string | null;
+              }
+            | {
+                owner_confirmed_at: string | null;
+                requester_confirmed_at: string | null;
+                completed_at: string | null;
+              }[]
+            | null;
+        };
+        const ho = Array.isArray(r.handovers) ? r.handovers[0] : r.handovers;
+        return {
+          id: r.id,
+          requesterName: r.profiles?.full_name ?? 'Campus member',
+          message: r.message,
+          status: r.status,
+          createdAt: r.created_at,
+          ownerConfirmedAt: ho?.owner_confirmed_at ?? null,
+          requesterConfirmedAt: ho?.requester_confirmed_at ?? null,
+          completedAt: ho?.completed_at ?? null,
+        };
+      },
+    );
+
+    const pendingRequestCount = ownerRequests.filter((r) => r.status === 'pending').length;
 
     return {
       state: 'ok',
@@ -274,7 +359,8 @@ export async function getItemDetail(id: string): Promise<ItemDetailLoadResult> {
         isAdmin,
         isSaved: Boolean(savedRes.data),
         userRequest,
-        pendingRequestCount: reqCountRes.count ?? 0,
+        ownerRequests,
+        pendingRequestCount,
         similarItems,
       },
     };

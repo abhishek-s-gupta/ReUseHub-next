@@ -329,6 +329,26 @@ export interface Database {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      is_trusted_sync: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      approve_request: {
+        Args: { p_request_id: string };
+        Returns: Json;
+      };
+      decline_request: {
+        Args: { p_request_id: string };
+        Returns: Json;
+      };
+      cancel_request: {
+        Args: { p_request_id: string };
+        Returns: Json;
+      };
+      confirm_handover: {
+        Args: { p_request_id: string };
+        Returns: Json;
+      };
     };
     Enums: {
       item_status: ItemStatus;

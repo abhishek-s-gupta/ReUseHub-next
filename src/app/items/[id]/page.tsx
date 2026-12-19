@@ -87,6 +87,7 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
             isAdmin: false,
             isSaved: false,
             userRequest: null,
+            ownerRequests: [],
             pendingRequestCount: 0,
             similarItems: [],
           }}

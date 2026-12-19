@@ -16,7 +16,9 @@ import {
 } from 'lucide-react';
 import { Button, Card, getButtonClasses, Tag, Textarea, useToast } from '@/components/ui';
 import { BrowseItemCard } from '@/components/features/BrowseItemCard';
+import { HandoverTimeline } from '@/components/features/HandoverTimeline';
 import { ItemGallery } from '@/components/features/ItemGallery';
+import { RequestActionButtons } from '@/components/features/RequestActionButtons';
 import { archiveItemAction } from '@/lib/actions/items';
 import {
   cancelRequestAction,
@@ -387,6 +389,46 @@ export function ItemDetailClient({ item }: ItemDetailClientProps) {
                     )
                   ) : null}
                 </div>
+
+                {item.ownerRequests.length > 0 ? (
+                  <ul className="mt-5 flex flex-col divide-y divide-sand border-t border-sand pt-4">
+                    {item.ownerRequests.map((req) => (
+                      <li key={req.id} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="font-display text-sm font-bold text-ink">
+                              {req.requesterName}
+                              <span className="ml-2 font-sans text-xs font-medium text-mute">
+                                {formatRelativeDate(req.createdAt)}
+                              </span>
+                            </p>
+                            {req.message ? (
+                              <p className="mt-1 font-sans text-xs text-mute">
+                                &ldquo;{req.message}&rdquo;
+                              </p>
+                            ) : null}
+                          </div>
+                          <RequestActionButtons
+                            requestId={req.id}
+                            itemId={item.id}
+                            role="owner"
+                            requestStatus={req.status}
+                            ownerConfirmed={Boolean(req.ownerConfirmedAt)}
+                            requesterConfirmed={Boolean(req.requesterConfirmedAt)}
+                            onError={setActionError}
+                          />
+                        </div>
+                        <HandoverTimeline
+                          requestStatus={req.status}
+                          ownerConfirmedAt={req.ownerConfirmedAt}
+                          requesterConfirmedAt={req.requesterConfirmedAt}
+                          completedAt={req.completedAt}
+                          pickupSpot={item.pickupSpot}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             ) : actionState === 'can_request' || actionState === 'guest' ? (
               <>
@@ -484,32 +526,35 @@ export function ItemDetailClient({ item }: ItemDetailClientProps) {
                   </Button>
                 </div>
               </div>
-            ) : actionState === 'approved' ? (
-              <div className="flex flex-col gap-3 rounded-card bg-pine p-5 text-paper">
-                <p className="font-display text-lg font-bold">Your request was approved!</p>
-                <p className="font-sans text-sm text-paper/85">
-                  Meet at <strong>{item.pickupSpot}</strong> to complete the handover, then confirm
-                  in your hub.
-                </p>
-                <div className="mt-1 flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/dashboard"
-                    className={getButtonClasses({ variant: 'primary', size: 'md' })}
-                  >
-                    <span>Confirm in My hub</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="md"
-                    disabled={isPending}
-                    onClick={handleCancelRequest}
-                    className="border-paper/40 text-paper hover:bg-paper hover:text-ink"
-                  >
-                    Cancel request
-                  </Button>
+            ) : actionState === 'approved' && item.userRequest ? (
+              <div className="flex flex-col gap-4 rounded-card border border-sand bg-paper p-5">
+                <div>
+                  <p className="font-display text-lg font-bold text-ink">
+                    Your request was approved!
+                  </p>
+                  <p className="mt-1 font-sans text-sm text-mute">
+                    Meet at <strong className="text-ink">{item.pickupSpot}</strong> to pick it up,
+                    then confirm handover below.
+                  </p>
                 </div>
+
+                <HandoverTimeline
+                  requestStatus={item.userRequest.status}
+                  ownerConfirmedAt={item.userRequest.ownerConfirmedAt}
+                  requesterConfirmedAt={item.userRequest.requesterConfirmedAt}
+                  completedAt={item.userRequest.completedAt}
+                  pickupSpot={item.pickupSpot}
+                />
+
+                <RequestActionButtons
+                  requestId={item.userRequest.id}
+                  itemId={item.id}
+                  role="requester"
+                  requestStatus={item.userRequest.status}
+                  ownerConfirmed={Boolean(item.userRequest.ownerConfirmedAt)}
+                  requesterConfirmed={Boolean(item.userRequest.requesterConfirmedAt)}
+                  onError={setActionError}
+                />
               </div>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
