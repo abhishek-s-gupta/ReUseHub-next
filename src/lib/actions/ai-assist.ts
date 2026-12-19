@@ -8,9 +8,11 @@ import {
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { checkRateLimit } from '@/lib/utils/rate-limit';
 import {
+  AI_GLOBAL_RATE_LIMIT_PER_HOUR,
   AI_RATE_LIMIT_PER_HOUR,
   AI_RATE_LIMIT_WINDOW_MS,
   ALLOWED_AI_IMAGE_MIMES,
+  hasValidImageMagicBytes,
   improveDescriptionInputSchema,
   MAX_AI_IMAGE_BYTES,
   suggestListingInputSchema,
@@ -81,17 +83,32 @@ export async function suggestListingAction(input: {
     return { ok: false, code: 'UNAUTHORIZED', error: 'Please sign in to use AI suggestions.' };
   }
 
-  const rate = checkRateLimit(
-    `ai-suggest:${user.id}`,
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('is_suspended')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (profile?.is_suspended) {
+    return { ok: false, code: 'UNAUTHORIZED', error: 'Suspended accounts cannot use AI assist.' };
+  }
+
+  // Unified per-user budget across suggest + improve, plus global per-instance cap
+  const userRate = checkRateLimit(
+    `ai-budget:${user.id}`,
     AI_RATE_LIMIT_PER_HOUR,
     AI_RATE_LIMIT_WINDOW_MS,
   );
-  if (!rate.allowed) {
+  const globalRate = checkRateLimit(
+    'ai-global',
+    AI_GLOBAL_RATE_LIMIT_PER_HOUR,
+    AI_RATE_LIMIT_WINDOW_MS,
+  );
+  if (!userRate.allowed || !globalRate.allowed) {
     return {
       ok: false,
       code: 'RATE_LIMIT',
       error:
-        'Hourly AI suggestion limit reached (20/hour). You can keep filling the form manually.',
+        'AI suggestion limit reached for now (20/hour per account). You can keep filling the form manually.',
     };
   }
 
@@ -130,11 +147,15 @@ export async function suggestListingAction(input: {
     imageBase64 = buf.toString('base64');
   }
 
-  if (!imageBase64 || estimateBase64Bytes(imageBase64) > MAX_AI_IMAGE_BYTES) {
+  if (
+    !imageBase64 ||
+    estimateBase64Bytes(imageBase64) > MAX_AI_IMAGE_BYTES ||
+    !hasValidImageMagicBytes(imageBase64, mimeType)
+  ) {
     return {
       ok: false,
       code: 'VALIDATION',
-      error: 'Please provide a compressed JPEG, PNG, or WebP photo (max 1.5 MB).',
+      error: 'Please provide a valid JPEG, PNG, or WebP photo (max 1.5 MB).',
     };
   }
 
@@ -196,16 +217,30 @@ export async function improveDescriptionAction(input: {
     return { ok: false, code: 'UNAUTHORIZED', error: 'Please sign in first.' };
   }
 
-  const rate = checkRateLimit(
-    `ai-improve:${user.id}`,
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('is_suspended')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (profile?.is_suspended) {
+    return { ok: false, code: 'UNAUTHORIZED', error: 'Suspended accounts cannot use AI assist.' };
+  }
+
+  const userRate = checkRateLimit(
+    `ai-budget:${user.id}`,
     AI_RATE_LIMIT_PER_HOUR,
     AI_RATE_LIMIT_WINDOW_MS,
   );
-  if (!rate.allowed) {
+  const globalRate = checkRateLimit(
+    'ai-global',
+    AI_GLOBAL_RATE_LIMIT_PER_HOUR,
+    AI_RATE_LIMIT_WINDOW_MS,
+  );
+  if (!userRate.allowed || !globalRate.allowed) {
     return {
       ok: false,
       code: 'RATE_LIMIT',
-      error: 'Hourly AI limit reached (20/hour). Please try again later.',
+      error: 'AI limit reached for now (20/hour per account). Please try again later.',
     };
   }
 
