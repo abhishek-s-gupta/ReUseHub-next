@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { AlertCircle, Camera, Loader2, LogOut, PlusCircle, Trash2 } from 'lucide-react';
 import { Button, Card, CountUp, getButtonClasses, Input, Select, useToast } from '@/components/ui';
 import { BrowseItemCard } from '@/components/features/BrowseItemCard';
+import { DeleteAccountButton } from '@/components/features/DeleteAccountButton';
 import { signOutAction } from '@/lib/actions/auth';
 import { updateProfileAction } from '@/lib/actions/profile';
 import type { ProfilePageData } from '@/lib/queries/profile';
@@ -293,6 +294,9 @@ export function ProfileClient({ data }: ProfileClientProps) {
           </div>
         )}
       </div>
+
+      {/* Danger Zone: Account deletion & anonymisation */}
+      <DeleteAccountButton />
     </div>
   );
 }

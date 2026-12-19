@@ -24,6 +24,12 @@ export function Footer() {
           <Link href="/impact" className="transition-colors hover:text-ink">
             Impact
           </Link>
+          <Link href="/privacy" className="transition-colors hover:text-ink">
+            Privacy
+          </Link>
+          <Link href="/terms" className="transition-colors hover:text-ink">
+            Terms
+          </Link>
           <span className="text-mute">Built for campus, by students.</span>
         </div>
       </div>

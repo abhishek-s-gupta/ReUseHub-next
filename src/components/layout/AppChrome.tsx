@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { SiteStatusBanner } from '@/components/layout/SiteStatusBanner';
+import { FeedbackWidget } from '@/components/features/FeedbackWidget';
 import type { CurrentUserSummary } from '@/lib/actions/auth';
+import type { SiteNoticeData } from '@/lib/actions/launch';
 import type { NotificationRecord } from '@/lib/queries/notifications';
 import { AppChromeClient } from './AppChromeClient';
 
@@ -11,14 +14,25 @@ export interface AppChromeProps {
     items: readonly NotificationRecord[];
     unreadCount: number;
   };
+  notice?: SiteNoticeData | null;
   children: ReactNode;
 }
 
-export function AppChrome({ user, notifications, children }: AppChromeProps) {
+export function AppChrome({ user, notifications, notice = null, children }: AppChromeProps) {
   return (
     <AppChromeClient
-      navbar={<Navbar user={user} notifications={notifications} />}
-      footer={<Footer />}
+      navbar={
+        <>
+          <SiteStatusBanner notice={notice} />
+          <Navbar user={user} notifications={notifications} />
+        </>
+      }
+      footer={
+        <>
+          <Footer />
+          <FeedbackWidget />
+        </>
+      }
     >
       {children}
     </AppChromeClient>

@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { AppChrome } from '@/components/layout/AppChrome';
 import { ToastProvider } from '@/components/ui/Toast';
 import { getCurrentUserSummary } from '@/lib/actions/auth';
+import { getActiveSiteNotice } from '@/lib/actions/launch';
 import { getRecentNotificationsForBell } from '@/lib/queries/notifications';
 import './globals.css';
 
@@ -51,7 +52,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const user = await getCurrentUserSummary();
+  const [user, notice] = await Promise.all([getCurrentUserSummary(), getActiveSiteNotice()]);
   const notifications = user
     ? await getRecentNotificationsForBell()
     : { items: [], unreadCount: 0 };
@@ -67,7 +68,7 @@ export default async function RootLayout({
             >
               Skip to content
             </a>
-            <AppChrome user={user} notifications={notifications}>
+            <AppChrome user={user} notifications={notifications} notice={notice}>
               {children}
             </AppChrome>
           </ToastProvider>

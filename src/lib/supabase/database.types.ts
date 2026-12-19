@@ -638,6 +638,72 @@ export interface Database {
         };
         Relationships: [];
       };
+      events: {
+        Row: {
+          id: number;
+          event_type: 'signup' | 'item_listed' | 'request_made' | 'handover_completed';
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          event_type: 'signup' | 'item_listed' | 'request_made' | 'handover_completed';
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          event_type?: 'signup' | 'item_listed' | 'request_made' | 'handover_completed';
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      feedback: {
+        Row: {
+          id: string;
+          message: string;
+          contact_email: string | null;
+          page_path: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          message: string;
+          contact_email?: string | null;
+          page_path?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          message?: string;
+          contact_email?: string | null;
+          page_path?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      site_notices: {
+        Row: {
+          id: number;
+          message: string | null;
+          tone: 'butter' | 'persimmon' | 'pine';
+          is_active: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          id: number;
+          message?: string | null;
+          tone?: 'butter' | 'persimmon' | 'pine';
+          is_active?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          id?: number;
+          message?: string | null;
+          tone?: 'butter' | 'persimmon' | 'pine';
+          is_active?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -726,6 +792,20 @@ export interface Database {
           department_name: string;
           estimated_value_inr: number;
         }>;
+      };
+      get_weekly_event_totals: {
+        Args: Record<PropertyKey, never>;
+        Returns: Array<{
+          week_start: string;
+          signups: number;
+          items_listed: number;
+          requests_made: number;
+          handovers_completed: number;
+        }>;
+      };
+      delete_my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
       };
     };
     Enums: {

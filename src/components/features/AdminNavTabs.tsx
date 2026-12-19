@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Flag, Package, ScrollText, Users } from 'lucide-react';
+import { BarChart3, Flag, Megaphone, Package, ScrollText, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ADMIN_TABS = [
@@ -11,6 +11,7 @@ const ADMIN_TABS = [
   { href: '/admin/users', label: 'Users', icon: Users, exact: false },
   { href: '/admin/reports', label: 'Reports', icon: Flag, exact: false },
   { href: '/admin/audit', label: 'Audit log', icon: ScrollText, exact: false },
+  { href: '/admin/launch', label: 'Analytics & banner', icon: Megaphone, exact: false },
 ] as const;
 
 export function AdminNavTabs() {
