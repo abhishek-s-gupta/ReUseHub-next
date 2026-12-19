@@ -122,4 +122,16 @@ describe('Phase 14 accept-bridge & match trigger SQL audit', () => {
     expect(sql).toMatch(/to_tsvector\('english'/i);
     expect(sql).toMatch(/plainto_tsquery\('english'/i);
   });
+
+  it('hardens against item_id swap, reserved/archived offers, expired decisions, and suspended authors (0013)', () => {
+    const hardening = fs.readFileSync(
+      path.join(process.cwd(), 'supabase', 'migrations', '202612190013_wanted_hardening.sql'),
+      'utf8',
+    );
+    expect(hardening).toMatch(/i\.status = 'available'/i);
+    expect(hardening).toMatch(/new\.item_id is distinct from old\.item_id/i);
+    expect(hardening).toMatch(/interval '31 days'/i);
+    expect(hardening).toMatch(/v_item\.owner_id = v_post\.author_id/i);
+    expect(hardening).toMatch(/is_suspended = true/i);
+  });
 });

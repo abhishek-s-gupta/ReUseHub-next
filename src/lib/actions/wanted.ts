@@ -101,14 +101,21 @@ export async function closeWantedPostAction(wantedId: string): Promise<WantedAct
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, code: 'UNAUTHORIZED', error: 'Please sign in first.' };
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('wanted_posts')
     .update({ status: 'closed' })
     .eq('id', parsed.data.wantedId)
-    .eq('author_id', user.id);
+    .eq('author_id', user.id)
+    .eq('status', 'open')
+    .select('id')
+    .maybeSingle();
 
-  if (error) {
-    return { ok: false, code: 'ERROR', error: 'Could not close this post.' };
+  if (error || !data) {
+    return {
+      ok: false,
+      code: 'FORBIDDEN',
+      error: error?.message || 'Could not close this post (it may already be closed or not yours).',
+    };
   }
 
   revalidatePath('/wanted');
@@ -131,19 +138,22 @@ export async function renewWantedPostAction(wantedId: string): Promise<WantedAct
   if (!user) return { ok: false, code: 'UNAUTHORIZED', error: 'Please sign in first.' };
 
   const nextExpiry = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('wanted_posts')
     .update({ status: 'open', expires_at: nextExpiry })
     .eq('id', parsed.data.wantedId)
-    .eq('author_id', user.id);
+    .eq('author_id', user.id)
+    .neq('status', 'fulfilled')
+    .select('id')
+    .maybeSingle();
 
-  if (error) {
+  if (error || !data) {
     return {
       ok: false,
-      code: 'ERROR',
-      error: error.message.includes('Fulfilled')
+      code: 'CONFLICT',
+      error: error?.message.includes('Fulfilled')
         ? 'Fulfilled posts cannot be reopened.'
-        : 'Could not renew this post.',
+        : 'Could not renew this post (fulfilled posts cannot be reopened).',
     };
   }
 
@@ -271,14 +281,21 @@ export async function withdrawWantedOfferAction(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, code: 'UNAUTHORIZED', error: 'Please sign in first.' };
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('wanted_offers')
     .update({ status: 'withdrawn' })
     .eq('id', parsed.data.offerId)
-    .eq('responder_id', user.id);
+    .eq('responder_id', user.id)
+    .eq('status', 'pending')
+    .select('id')
+    .maybeSingle();
 
-  if (error) {
-    return { ok: false, code: 'ERROR', error: 'Could not withdraw this offer.' };
+  if (error || !data) {
+    return {
+      ok: false,
+      code: 'CONFLICT',
+      error: error?.message || 'Only your own pending offers can be withdrawn.',
+    };
   }
 
   revalidatePath('/wanted');
@@ -342,13 +359,20 @@ export async function declineWantedOfferAction(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, code: 'UNAUTHORIZED', error: 'Please sign in first.' };
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('wanted_offers')
     .update({ status: 'declined' })
-    .eq('id', parsed.data.offerId);
+    .eq('id', parsed.data.offerId)
+    .eq('status', 'pending')
+    .select('id')
+    .maybeSingle();
 
-  if (error) {
-    return { ok: false, code: 'ERROR', error: 'Could not decline this offer.' };
+  if (error || !data) {
+    return {
+      ok: false,
+      code: 'FORBIDDEN',
+      error: error?.message || 'Only pending offers on your open post can be declined.',
+    };
   }
 
   revalidatePath('/wanted');
