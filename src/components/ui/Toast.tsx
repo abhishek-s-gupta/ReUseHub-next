@@ -87,7 +87,7 @@ export function ToastView({ item, onDismiss }: ToastViewProps) {
           {item.title}
         </p>
         {item.description ? (
-          <p className="mt-0.5 font-sans text-xs leading-relaxed opacity-85">{item.description}</p>
+          <p className="mt-0.5 font-sans text-xs leading-relaxed opacity-95">{item.description}</p>
         ) : null}
       </div>
       <button

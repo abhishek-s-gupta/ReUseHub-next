@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, DM_Sans } from 'next/font/google';
 import { MotionConfig } from 'framer-motion';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
+import { AppChrome } from '@/components/layout/AppChrome';
 import { ToastProvider } from '@/components/ui/Toast';
+import { getCurrentUserSummary } from '@/lib/actions/auth';
 import './globals.css';
 
 const bricolage = Bricolage_Grotesque({
@@ -29,11 +29,13 @@ export const metadata: Metadata = {
     'A campus-only platform where lab kits, books, tools and project materials move from the people who are done with them to the people who need them.',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await getCurrentUserSummary();
+
   return (
     <html lang="en" className={`${bricolage.variable} ${dmSans.variable}`}>
       <body className="flex min-h-screen flex-col bg-bone font-sans text-ink antialiased">
@@ -45,11 +47,7 @@ export default function RootLayout({
             >
               Skip to content
             </a>
-            <Navbar />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <Footer />
+            <AppChrome user={user}>{children}</AppChrome>
           </ToastProvider>
         </MotionConfig>
       </body>

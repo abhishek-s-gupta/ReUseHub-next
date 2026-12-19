@@ -1,17 +1,32 @@
 import type { Metadata } from 'next';
-import { PhasePlaceholder } from '@/components/features/PhasePlaceholder';
+import { AuthShell } from '@/components/features/AuthShell';
+import { SignUpForm } from '@/components/features/SignUpForm';
+import { getDepartmentsForSignUp } from '@/lib/actions/auth';
+import { getAllowedEmailDomain } from '@/lib/supabase/env';
+import { sanitizeRedirectPath } from '@/lib/validators/auth';
 
 export const metadata: Metadata = {
   title: 'Create account',
 };
 
-export default function SignUpPage() {
+interface SignUpPageProps {
+  searchParams: Promise<{ next?: string }>;
+}
+
+export default async function SignUpPage({ searchParams }: SignUpPageProps) {
+  const params = await searchParams;
+  const nextPath = sanitizeRedirectPath(params.next, '/dashboard');
+  const allowedDomain = getAllowedEmailDomain();
+  const { options, configured } = await getDepartmentsForSignUp();
+
   return (
-    <PhasePlaceholder
-      phase="Arriving in Phase 2"
-      title="Join your"
-      accent="campus."
-      description="Account registration restricted to the configured college email domain arrives with Supabase Auth in Phase 2."
-    />
+    <AuthShell>
+      <SignUpForm
+        nextPath={nextPath}
+        allowedDomain={allowedDomain}
+        departments={options}
+        supabaseConfigured={configured}
+      />
+    </AuthShell>
   );
 }

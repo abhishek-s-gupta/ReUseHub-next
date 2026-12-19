@@ -4,18 +4,28 @@ Campus-only platform where students and departments pass on usable lab kits, boo
 
 **Theme:** Digital Empowerment for All · **Context:** IDEA Lab-1
 
-## Current Status — Phase 1 Complete
+## Current Status — Phase 2 Complete
 
-Phase 1 delivers the project foundation and design system only:
+- **Phase 1:** Next.js App Router (TypeScript strict), Tailwind tokens (`src/styles/tokens.css`), `Bricolage Grotesque` + `DM Sans`, reusable UI kit (`Button`, `Card`, `Tag`, `Input`, `Select`, `Textarea`, `Skeleton`, `Toast`, reduced-motion helpers), sticky navbar + wordmark footer, and editorial landing page.
+- **Phase 2:** Supabase migrations (`supabase/migrations/202612190001_initial_schema.sql`, `202612190002_rls_and_storage.sql`), `handle_new_user` profile trigger, strict RLS on every table, `item-images` storage bucket policies, idempotent `supabase/seed.sql` (departments, categories, 3 demo users, 12 campus items), typed browser/server Supabase clients, session-refreshing middleware protecting `/list`, `/dashboard`, and `/notifications`, editorial split-screen `/sign-in` & `/sign-up` screens with Zod + React Hook Form and `ALLOWED_EMAIL_DOMAIN` enforcement, user menu with sign-out, generated types (`src/lib/supabase/database.types.ts`), and unit tests.
 
-- Next.js (App Router) with TypeScript strict mode
-- Tailwind CSS wired to exact design tokens in `src/styles/tokens.css`
-- `Bricolage Grotesque` and `DM Sans` loaded via `next/font/google`
-- Reusable UI primitives in `src/components/ui` (`Button`, `Card`, `Tag`, `Input`, `Select`, `Textarea`, `Skeleton`, `Toast`, and `prefers-reduced-motion`-safe motion helpers)
-- Global layout with sticky navigation (active-link underline, responsive mobile drawer) and large wordmark footer
-- Editorial landing page matching the design spec (local sample constants in `src/lib/data/sample-landing.ts`, clearly marked until Supabase arrives in Phase 2)
-- Placeholder routes for `/browse`, `/list`, `/impact`, `/dashboard`, `/sign-in`, `/sign-up`, and `/items/[id]` so no link is dead
-- ESLint, Prettier, Vitest, and Playwright configured
+### Supabase Setup (Phase 2+)
+
+1. Copy `.env.example` to `.env.local` and fill in your Supabase URL, anon key, and `ALLOWED_EMAIL_DOMAIN`.
+2. Run migrations and seed against your local or linked Supabase project:
+   ```bash
+   supabase db reset
+   ```
+3. Regenerate TypeScript database types after schema changes:
+   ```bash
+   pnpm run db:types
+   ```
+
+Demo accounts seeded in `supabase/seed.sql` (**local dev only**):
+
+- `aarav@college.edu` / `ReUseHubDemo!2026` (ECS member)
+- `meera@college.edu` / `ReUseHubDemo!2026` (Mechanical member)
+- `rohan@college.edu` / `ReUseHubDemo!2026` (Library admin)
 
 ## Stack
 

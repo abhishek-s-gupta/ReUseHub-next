@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { Bell, ChevronDown, LayoutDashboard, LogOut, Menu, PlusCircle, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { getButtonClasses } from '@/components/ui/Button';
+import { signOutAction, type CurrentUserSummary } from '@/lib/actions/auth';
 import { cn } from '@/lib/utils';
 
 interface NavItem {
@@ -20,10 +21,16 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: '/dashboard', label: 'My hub' },
 ];
 
-export function Navbar() {
+export interface NavbarProps {
+  user?: CurrentUserSummary | null;
+}
+
+export function Navbar({ user = null }: NavbarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
@@ -35,21 +42,41 @@ export function Navbar() {
 
   useEffect(() => {
     setMobileOpen(false);
+    setUserMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen && !userMenuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false);
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+        setUserMenuOpen(false);
+      }
+    };
+    const onPointerDown = (event: MouseEvent) => {
+      if (
+        userMenuOpen &&
+        userMenuRef.current &&
+        event.target instanceof Node &&
+        !userMenuRef.current.contains(event.target)
+      ) {
+        setUserMenuOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileOpen]);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, [mobileOpen, userMenuOpen]);
 
   const isActive = (href: string): boolean => {
     if (href === '/browse' && pathname.startsWith('/items/')) return true;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
+
+  const firstName = user?.fullName.trim().split(/\s+/)[0] ?? 'Account';
 
   return (
     <header
@@ -94,12 +121,109 @@ export function Navbar() {
               </Link>
             );
           })}
-          <Link
-            href="/sign-in"
-            className={getButtonClasses({ variant: 'dark', size: 'sm', className: 'ml-1 px-6' })}
-          >
-            Sign in
-          </Link>
+
+          {user ? (
+            <div className="ml-1 flex items-center gap-2">
+              <Link
+                href="/notifications"
+                aria-label="Notifications"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-sand bg-paper text-ink transition-colors hover:bg-sand/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                <Bell className="h-4 w-4" aria-hidden="true" />
+              </Link>
+
+              <div ref={userMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((prev) => !prev)}
+                  aria-expanded={userMenuOpen}
+                  aria-haspopup="menu"
+                  aria-label="Open account menu"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-pill bg-ink pl-1.5 pr-3.5 font-sans text-sm font-semibold text-paper transition-colors hover:bg-ink/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                >
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pine font-display text-xs font-bold text-paper">
+                    {user.initials}
+                  </span>
+                  <span className="max-w-[110px] truncate">{firstName}</span>
+                  <ChevronDown
+                    className={cn(
+                      'h-4 w-4 transition-transform duration-150',
+                      userMenuOpen && 'rotate-180',
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {userMenuOpen ? (
+                    <motion.div
+                      role="menu"
+                      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
+                      animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: [0.2, 0.7, 0.2, 1] }}
+                      className="absolute right-0 mt-2 w-60 rounded-card border border-sand bg-paper p-2 shadow-hover"
+                    >
+                      <div className="border-b border-sand px-3 py-2.5">
+                        <p className="truncate font-display text-sm font-bold text-ink">
+                          {user.fullName}
+                        </p>
+                        <p className="truncate font-sans text-xs text-mute">{user.email}</p>
+                      </div>
+                      <div className="mt-1 flex flex-col gap-0.5">
+                        <Link
+                          href="/dashboard"
+                          role="menuitem"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex min-h-[44px] items-center gap-2.5 rounded-input px-3 font-sans text-sm font-medium text-ink transition-colors hover:bg-bone"
+                        >
+                          <LayoutDashboard className="h-4 w-4 text-mute" aria-hidden="true" />
+                          <span>My hub</span>
+                        </Link>
+                        <Link
+                          href="/list"
+                          role="menuitem"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex min-h-[44px] items-center gap-2.5 rounded-input px-3 font-sans text-sm font-medium text-ink transition-colors hover:bg-bone"
+                        >
+                          <PlusCircle className="h-4 w-4 text-mute" aria-hidden="true" />
+                          <span>List an item</span>
+                        </Link>
+                        <Link
+                          href="/notifications"
+                          role="menuitem"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex min-h-[44px] items-center gap-2.5 rounded-input px-3 font-sans text-sm font-medium text-ink transition-colors hover:bg-bone"
+                        >
+                          <Bell className="h-4 w-4 text-mute" aria-hidden="true" />
+                          <span>Notifications</span>
+                        </Link>
+                      </div>
+                      <div className="mt-1 border-t border-sand pt-1">
+                        <form action={signOutAction}>
+                          <button
+                            type="submit"
+                            role="menuitem"
+                            className="flex min-h-[44px] w-full items-center gap-2.5 rounded-input px-3 text-left font-sans text-sm font-semibold text-ink transition-colors hover:bg-persimmon/20"
+                          >
+                            <LogOut className="h-4 w-4" aria-hidden="true" />
+                            <span>Sign out</span>
+                          </button>
+                        </form>
+                      </div>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            </div>
+          ) : (
+            <Link
+              href="/sign-in"
+              className={getButtonClasses({ variant: 'dark', size: 'sm', className: 'ml-1 px-6' })}
+            >
+              Sign in
+            </Link>
+          )}
         </nav>
 
         {/* Mobile Menu Toggle */}
@@ -153,15 +277,63 @@ export function Navbar() {
                   </li>
                 );
               })}
+              {user ? (
+                <li>
+                  <Link
+                    href="/notifications"
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      'flex min-h-[48px] items-center justify-between rounded-input px-3 font-sans text-base font-medium text-ink transition-colors hover:bg-bone',
+                      isActive('/notifications') && 'bg-bone font-semibold',
+                    )}
+                  >
+                    <span>Notifications</span>
+                  </Link>
+                </li>
+              ) : null}
             </ul>
+
             <div className="mt-4 border-t border-sand pt-4">
-              <Link
-                href="/sign-in"
-                onClick={() => setMobileOpen(false)}
-                className={getButtonClasses({ variant: 'dark', size: 'md', className: 'w-full' })}
-              >
-                Sign in
-              </Link>
+              {user ? (
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3 px-2">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-pine font-display text-sm font-bold text-paper">
+                      {user.initials}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-sm font-bold text-ink">
+                        {user.fullName}
+                      </p>
+                      <p className="truncate font-sans text-xs text-mute">{user.email}</p>
+                    </div>
+                  </div>
+                  <form action={signOutAction}>
+                    <button
+                      type="submit"
+                      className={getButtonClasses({
+                        variant: 'outline',
+                        size: 'md',
+                        className: 'w-full',
+                      })}
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      <span>Sign out</span>
+                    </button>
+                  </form>
+                </div>
+              ) : (
+                <Link
+                  href="/sign-in"
+                  onClick={() => setMobileOpen(false)}
+                  className={getButtonClasses({
+                    variant: 'dark',
+                    size: 'md',
+                    className: 'w-full',
+                  })}
+                >
+                  Sign in
+                </Link>
+              )}
             </div>
           </motion.nav>
         ) : null}
