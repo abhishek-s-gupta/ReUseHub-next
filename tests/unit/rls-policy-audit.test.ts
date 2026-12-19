@@ -123,4 +123,16 @@ describe('static RLS & storage security policy audit', () => {
       expect(content).not.toMatch(/process\.env\.SUPABASE_SERVICE_ROLE_KEY/);
     }
   });
+
+  it('hardens approval/handover RPCs against spam, NULL bypass, archived handover, and stale rows', () => {
+    const rpcHardening = fs.readFileSync(
+      path.join(MIGRATIONS_DIR, '202612190007_rpc_hardening.sql'),
+      'utf8',
+    );
+    expect(rpcHardening).toMatch(/elsif v_did_confirm then/i);
+    expect(rpcHardening).toMatch(/v_item\.status is distinct from 'reserved'/i);
+    expect(rpcHardening).toMatch(/delete from public\.handovers/i);
+    expect(rpcHardening).toMatch(/if not found then/i);
+    expect(rpcHardening).toMatch(/create trigger trg_handle_item_archived/i);
+  });
 });
