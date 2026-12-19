@@ -20,6 +20,7 @@ export interface CurrentUserSummary {
   fullName: string;
   role: 'member' | 'admin';
   initials: string;
+  avatarUrl: string | null;
 }
 
 export interface DepartmentOption {
@@ -54,7 +55,7 @@ export async function getCurrentUserSummary(): Promise<CurrentUserSummary | null
 
     const { data: profile } = await supabase
       .from('profiles')
-      .select('full_name, role')
+      .select('full_name, role, avatar_path')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -63,6 +64,9 @@ export async function getCurrentUserSummary(): Promise<CurrentUserSummary | null
       typeof user.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : '';
     const fullName = profile?.full_name ?? (metaName || email.split('@')[0] || 'Campus member');
     const role: 'member' | 'admin' = profile?.role === 'admin' ? 'admin' : 'member';
+    const avatarUrl = profile?.avatar_path
+      ? supabase.storage.from('avatars').getPublicUrl(profile.avatar_path).data.publicUrl
+      : null;
 
     return {
       id: user.id,
@@ -70,6 +74,7 @@ export async function getCurrentUserSummary(): Promise<CurrentUserSummary | null
       fullName,
       role,
       initials: deriveInitials(fullName, email),
+      avatarUrl,
     };
   } catch {
     return null;

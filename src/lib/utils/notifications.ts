@@ -1,0 +1,112 @@
+import type { Json } from '@/lib/supabase/database.types';
+
+export type NotificationKind =
+  | 'request_received'
+  | 'request_approved'
+  | 'request_declined'
+  | 'request_cancelled'
+  | 'handover_confirmation_needed'
+  | 'handover_completed'
+  | 'other';
+
+export interface NotificationPresentation {
+  type: NotificationKind;
+  title: string;
+  body: string;
+  href: string;
+  accent: 'persimmon' | 'available' | 'butter' | 'sand';
+}
+
+function readString(payload: Record<string, Json | undefined>, key: string): string | null {
+  const val = payload[key];
+  return typeof val === 'string' && val.trim().length > 0 ? val.trim() : null;
+}
+
+/**
+ * Safely maps raw notification type + JSON payload into crisp copy, accent, and deep link.
+ */
+export function formatNotification(type: string, rawPayload: Json): NotificationPresentation {
+  const payload =
+    rawPayload && typeof rawPayload === 'object' && !Array.isArray(rawPayload) ? rawPayload : {};
+
+  const itemId = readString(payload, 'item_id');
+  const itemTitle = readString(payload, 'item_title') ?? 'an item';
+  const requesterName = readString(payload, 'requester_name') ?? 'A campus member';
+  const pickupSpot = readString(payload, 'pickup_spot');
+  const reason = readString(payload, 'reason');
+  const href = itemId ? `/items/${encodeURIComponent(itemId)}` : '/dashboard';
+
+  switch (type) {
+    case 'request_received':
+      return {
+        type: 'request_received',
+        title: 'New request received',
+        body: `${requesterName} requested "${itemTitle}".`,
+        href,
+        accent: 'persimmon',
+      };
+    case 'request_approved':
+      return {
+        type: 'request_approved',
+        title: 'Request approved',
+        body: pickupSpot
+          ? `Your request for "${itemTitle}" was approved. Pickup: ${pickupSpot}.`
+          : `Your request for "${itemTitle}" was approved.`,
+        href,
+        accent: 'available',
+      };
+    case 'request_declined':
+      return {
+        type: 'request_declined',
+        title: 'Request declined',
+        body: reason
+          ? `"${itemTitle}" — ${reason}`
+          : `Your request for "${itemTitle}" was declined.`,
+        href,
+        accent: 'sand',
+      };
+    case 'request_cancelled':
+      return {
+        type: 'request_cancelled',
+        title: 'Request cancelled',
+        body: `${requesterName} cancelled their request for "${itemTitle}".`,
+        href,
+        accent: 'sand',
+      };
+    case 'handover_confirmation_needed':
+      return {
+        type: 'handover_confirmation_needed',
+        title: 'Handover confirmation needed',
+        body: `The other party confirmed pickup for "${itemTitle}". Please confirm yours.`,
+        href,
+        accent: 'butter',
+      };
+    case 'handover_completed':
+      return {
+        type: 'handover_completed',
+        title: 'Handover completed!',
+        body: `"${itemTitle}" has been handed over and recorded in the reuse log.`,
+        href,
+        accent: 'available',
+      };
+    default:
+      return {
+        type: 'other',
+        title: 'Campus update',
+        body: `There is a new update on "${itemTitle}".`,
+        href,
+        accent: 'sand',
+      };
+  }
+}
+
+export function isValidAvatarPath(path: string, userId: string): boolean {
+  if (!path || path.includes('..') || path.includes('\\') || path.includes('://')) {
+    return false;
+  }
+  const prefix = `${userId}/`;
+  if (!path.startsWith(prefix)) return false;
+  const filename = path.slice(prefix.length);
+  if (!filename || filename.includes('/')) return false;
+  return /\.(jpe?g|png|webp)$/i.test(filename);
+}

@@ -4,10 +4,27 @@ Campus-only platform where students and departments pass on usable lab kits, boo
 
 **Theme:** Digital Empowerment for All · **Context:** IDEA Lab-1
 
-## Current Status — Phase 2 Complete
+## Current Status — Phases 1–8 Built
 
-- **Phase 1:** Next.js App Router (TypeScript strict), Tailwind tokens (`src/styles/tokens.css`), `Bricolage Grotesque` + `DM Sans`, reusable UI kit (`Button`, `Card`, `Tag`, `Input`, `Select`, `Textarea`, `Skeleton`, `Toast`, reduced-motion helpers), sticky navbar + wordmark footer, and editorial landing page.
-- **Phase 2:** Supabase migrations (`supabase/migrations/202612190001_initial_schema.sql`, `202612190002_rls_and_storage.sql`), `handle_new_user` profile trigger, strict RLS on every table, `item-images` storage bucket policies, idempotent `supabase/seed.sql` (departments, categories, 3 demo users, 12 campus items), typed browser/server Supabase clients, session-refreshing middleware protecting `/list`, `/dashboard`, and `/notifications`, editorial split-screen `/sign-in` & `/sign-up` screens with Zod + React Hook Form and `ALLOWED_EMAIL_DOMAIN` enforcement, user menu with sign-out, generated types (`src/lib/supabase/database.types.ts`), and unit tests.
+- **Phase 1:** Next.js App Router (TypeScript strict), Tailwind tokens (`src/styles/tokens.css`), `Bricolage Grotesque` + `DM Sans`, reusable UI kit (`Button`, `Card`, `Tag`, `Input`, `Select`, `Textarea`, `Skeleton`, `Toast`, `CountUp`, reduced-motion helpers), sticky navbar + wordmark footer, and editorial landing page.
+- **Phase 2 & Security Audit:** Supabase migrations (`0001`–`0003`), `handle_new_user` profile trigger, strict RLS + guard triggers on every table, `item-images` storage bucket policies, idempotent `supabase/seed.sql` (departments, categories, 3 demo users, 12 campus items), typed browser/server Supabase clients, session-refreshing middleware protecting `/list`, `/dashboard`, `/notifications`, `/saved`, and `/profile`, split-screen `/sign-in` & `/sign-up`, and SQL/unit security tests (`docs/SECURITY_AUDIT.md`).
+- **Phase 3:** `/list` creation flow with drag/drop photo compression, live preview card, unsaved-changes warning, atomic rollback cleanup, and `/items/[id]/edit` with 403 non-owner guard.
+- **Phase 4:** `/browse` with server-side URL params, Postgres FTS (`0004`) + `ilike` fallback, chips, sort, pagination, and mobile bottom-sheet filter drawer.
+- **Phase 5:** `/items/[id]` gallery, request form, optimistic save toggle, dynamic OG metadata, similar items, and owner-notification DB trigger (`0005`).
+- **Phase 6 & RPC Hardening:** Transactional `approve_request`, `decline_request`, `cancel_request`, and `confirm_handover` RPCs (`0006`–`0007`) with `FOR UPDATE` locks, `HandoverTimeline`, and concurrency tests.
+- **Phase 7:** `/dashboard` (KPIs, reuse bar chart, incoming/my/saved tabs, reuse log, settings) and `/impact` (by-department bars, by-category donut, campus vs your totals) backed by SQL views/RPCs (`0008`).
+- **Phase 8:** Live `NotificationBell` dropdown (Supabase Realtime + unread badge + mark one/all read), paginated `/notifications`, `/saved` with optimistic unsave, `/profile` with name/department edit, `avatars` bucket upload (`0009`, <= 2 MB), own listings & reuse count, and optional `supabase/functions/daily-digest` Edge Function behind `ENABLE_DAILY_DIGEST_EMAIL=false` (off by default).
+
+### Optional Daily Email Digest Edge Function
+
+`supabase/functions/daily-digest/index.ts` is **disabled by default**. To enable it on a linked Supabase project:
+
+```bash
+supabase functions deploy daily-digest
+supabase secrets set ENABLE_DAILY_DIGEST_EMAIL=true DAILY_DIGEST_SECRET=your-secret RESEND_API_KEY=your-key
+```
+
+Trigger with `Authorization: Bearer <DAILY_DIGEST_SECRET>`. While `ENABLE_DAILY_DIGEST_EMAIL` is `false` or unset, requests return `{ skipped: true }`.
 
 ### Supabase Setup (Phase 2+)
 
@@ -106,11 +123,11 @@ BUTTON_AUDIT.md
 
 ## Roadmap
 
-1. **Phase 1 (Done):** Project foundation & design system
-2. **Phase 2:** Supabase schema + Auth
-3. **Phase 3:** List an item
-4. **Phase 4:** Browse & filters
-5. **Phase 5:** Item detail + requests
-6. **Phase 6:** Approval + handover
-7. **Phase 7:** Dashboard + impact
-8. **Phase 8:** Notifications + polish
+1. **Phase 1 (Built):** Project foundation & design system
+2. **Phase 2 (Built + Hardened):** Supabase schema + Auth + RLS security audit
+3. **Phase 3 (Built):** List an item
+4. **Phase 4 (Built):** Browse & filters
+5. **Phase 5 (Built):** Item detail + requests
+6. **Phase 6 (Built + Hardened):** Approval + handover RPCs
+7. **Phase 7 (Built):** Dashboard + impact
+8. **Phase 8 (Built):** Notifications, saved items, profile & optional digest Edge Function

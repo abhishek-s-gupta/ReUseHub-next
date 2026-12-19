@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type { Database } from '@/lib/supabase/database.types';
 import { getPublicSupabaseEnv } from '@/lib/supabase/env';
 
-const PROTECTED_PREFIXES = ['/list', '/dashboard', '/notifications'] as const;
+const PROTECTED_PREFIXES = ['/list', '/dashboard', '/notifications', '/saved', '/profile'] as const;
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(

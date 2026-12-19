@@ -3,10 +3,22 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, ChevronDown, LayoutDashboard, LogOut, Menu, PlusCircle, X } from 'lucide-react';
+import {
+  Bell,
+  Bookmark,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PlusCircle,
+  UserCircle2,
+  X,
+} from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { getButtonClasses } from '@/components/ui/Button';
+import { NotificationBell } from '@/components/features/NotificationBell';
 import { signOutAction, type CurrentUserSummary } from '@/lib/actions/auth';
+import type { NotificationRecord } from '@/lib/queries/notifications';
 import { cn } from '@/lib/utils';
 
 interface NavItem {
@@ -23,9 +35,13 @@ const NAV_ITEMS: readonly NavItem[] = [
 
 export interface NavbarProps {
   user?: CurrentUserSummary | null;
+  notifications?: {
+    items: readonly NotificationRecord[];
+    unreadCount: number;
+  };
 }
 
-export function Navbar({ user = null }: NavbarProps) {
+export function Navbar({ user = null, notifications }: NavbarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -124,13 +140,11 @@ export function Navbar({ user = null }: NavbarProps) {
 
           {user ? (
             <div className="ml-1 flex items-center gap-2">
-              <Link
-                href="/notifications"
-                aria-label="Notifications"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-sand bg-paper text-ink transition-colors hover:bg-sand/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              >
-                <Bell className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              <NotificationBell
+                userId={user.id}
+                initialItems={notifications?.items ?? []}
+                initialUnreadCount={notifications?.unreadCount ?? 0}
+              />
 
               <div ref={userMenuRef} className="relative">
                 <button
@@ -141,9 +155,18 @@ export function Navbar({ user = null }: NavbarProps) {
                   aria-label="Open account menu"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-pill bg-ink pl-1.5 pr-3.5 font-sans text-sm font-semibold text-paper transition-colors hover:bg-ink/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pine font-display text-xs font-bold text-paper">
-                    {user.initials}
-                  </span>
+                  {user.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.fullName}
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pine font-display text-xs font-bold text-paper">
+                      {user.initials}
+                    </span>
+                  )}
                   <span className="max-w-[110px] truncate">{firstName}</span>
                   <ChevronDown
                     className={cn(
@@ -190,6 +213,15 @@ export function Navbar({ user = null }: NavbarProps) {
                           <span>List an item</span>
                         </Link>
                         <Link
+                          href="/saved"
+                          role="menuitem"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex min-h-[44px] items-center gap-2.5 rounded-input px-3 font-sans text-sm font-medium text-ink transition-colors hover:bg-bone"
+                        >
+                          <Bookmark className="h-4 w-4 text-mute" aria-hidden="true" />
+                          <span>Saved items</span>
+                        </Link>
+                        <Link
                           href="/notifications"
                           role="menuitem"
                           onClick={() => setUserMenuOpen(false)}
@@ -197,6 +229,15 @@ export function Navbar({ user = null }: NavbarProps) {
                         >
                           <Bell className="h-4 w-4 text-mute" aria-hidden="true" />
                           <span>Notifications</span>
+                        </Link>
+                        <Link
+                          href="/profile"
+                          role="menuitem"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex min-h-[44px] items-center gap-2.5 rounded-input px-3 font-sans text-sm font-medium text-ink transition-colors hover:bg-bone"
+                        >
+                          <UserCircle2 className="h-4 w-4 text-mute" aria-hidden="true" />
+                          <span>Profile</span>
                         </Link>
                       </div>
                       <div className="mt-1 border-t border-sand pt-1">
@@ -278,18 +319,49 @@ export function Navbar({ user = null }: NavbarProps) {
                 );
               })}
               {user ? (
-                <li>
-                  <Link
-                    href="/notifications"
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      'flex min-h-[48px] items-center justify-between rounded-input px-3 font-sans text-base font-medium text-ink transition-colors hover:bg-bone',
-                      isActive('/notifications') && 'bg-bone font-semibold',
-                    )}
-                  >
-                    <span>Notifications</span>
-                  </Link>
-                </li>
+                <>
+                  <li>
+                    <Link
+                      href="/saved"
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        'flex min-h-[48px] items-center justify-between rounded-input px-3 font-sans text-base font-medium text-ink transition-colors hover:bg-bone',
+                        isActive('/saved') && 'bg-bone font-semibold',
+                      )}
+                    >
+                      <span>Saved items</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/notifications"
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        'flex min-h-[48px] items-center justify-between rounded-input px-3 font-sans text-base font-medium text-ink transition-colors hover:bg-bone',
+                        isActive('/notifications') && 'bg-bone font-semibold',
+                      )}
+                    >
+                      <span>Notifications</span>
+                      {notifications && notifications.unreadCount > 0 ? (
+                        <span className="inline-flex min-h-[22px] min-w-[22px] items-center justify-center rounded-full bg-persimmon px-1.5 font-sans text-[11px] font-extrabold text-ink">
+                          {notifications.unreadCount > 99 ? '99+' : notifications.unreadCount}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/profile"
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        'flex min-h-[48px] items-center justify-between rounded-input px-3 font-sans text-base font-medium text-ink transition-colors hover:bg-bone',
+                        isActive('/profile') && 'bg-bone font-semibold',
+                      )}
+                    >
+                      <span>Profile</span>
+                    </Link>
+                  </li>
+                </>
               ) : null}
             </ul>
 
@@ -297,9 +369,18 @@ export function Navbar({ user = null }: NavbarProps) {
               {user ? (
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-3 px-2">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-pine font-display text-sm font-bold text-paper">
-                      {user.initials}
-                    </span>
+                    {user.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.avatarUrl}
+                        alt={user.fullName}
+                        className="h-10 w-10 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-pine font-display text-sm font-bold text-paper">
+                        {user.initials}
+                      </span>
+                    )}
                     <div className="min-w-0">
                       <p className="truncate font-display text-sm font-bold text-ink">
                         {user.fullName}

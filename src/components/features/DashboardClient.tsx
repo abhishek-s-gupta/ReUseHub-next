@@ -616,7 +616,10 @@ export function DashboardClient({
                 </div>
               </form>
 
-              <div className="mt-8 border-t border-sand pt-6">
+              <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-sand pt-6">
+                <Link href="/profile" className={getButtonClasses({ variant: 'dark', size: 'md' })}>
+                  Manage avatar &amp; profile
+                </Link>
                 <form action={signOutAction}>
                   <Button type="submit" variant="outline" size="md">
                     <LogOut className="h-4 w-4" aria-hidden="true" />

@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { AppChrome } from '@/components/layout/AppChrome';
 import { ToastProvider } from '@/components/ui/Toast';
 import { getCurrentUserSummary } from '@/lib/actions/auth';
+import { getRecentNotificationsForBell } from '@/lib/queries/notifications';
 import './globals.css';
 
 const bricolage = Bricolage_Grotesque({
@@ -35,6 +36,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const user = await getCurrentUserSummary();
+  const notifications = user
+    ? await getRecentNotificationsForBell()
+    : { items: [], unreadCount: 0 };
 
   return (
     <html lang="en" className={`${bricolage.variable} ${dmSans.variable}`}>
@@ -47,7 +51,9 @@ export default async function RootLayout({
             >
               Skip to content
             </a>
-            <AppChrome user={user}>{children}</AppChrome>
+            <AppChrome user={user} notifications={notifications}>
+              {children}
+            </AppChrome>
           </ToastProvider>
         </MotionConfig>
       </body>

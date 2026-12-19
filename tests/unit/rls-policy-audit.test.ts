@@ -135,4 +135,15 @@ describe('static RLS & storage security policy audit', () => {
     expect(rpcHardening).toMatch(/if not found then/i);
     expect(rpcHardening).toMatch(/create trigger trg_handle_item_archived/i);
   });
+
+  it('locks down avatars bucket policies, profiles.avatar_path, and enables realtime on notifications', () => {
+    const phase8 = fs.readFileSync(
+      path.join(MIGRATIONS_DIR, '202612190009_profile_avatars_and_realtime.sql'),
+      'utf8',
+    );
+    expect(phase8).toMatch(/profiles_avatar_path_safe/i);
+    expect(phase8).toMatch(/bucket_id = 'avatars'/i);
+    expect(phase8).toMatch(/2097152/);
+    expect(phase8).toMatch(/alter publication supabase_realtime add table public\.notifications/i);
+  });
 });

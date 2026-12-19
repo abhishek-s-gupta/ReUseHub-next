@@ -52,6 +52,7 @@ export interface Database {
           full_name: string;
           department_id: number | null;
           role: UserRole;
+          avatar_path: string | null;
           created_at: string;
         };
         Insert: {
@@ -59,6 +60,7 @@ export interface Database {
           full_name: string;
           department_id?: number | null;
           role?: UserRole;
+          avatar_path?: string | null;
           created_at?: string;
         };
         Update: {
@@ -66,6 +68,7 @@ export interface Database {
           full_name?: string;
           department_id?: number | null;
           role?: UserRole;
+          avatar_path?: string | null;
           created_at?: string;
         };
         Relationships: [
