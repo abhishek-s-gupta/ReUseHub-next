@@ -44,6 +44,14 @@
     display: none;
   }
 
+  /* Hide duplicate native Chromium clear button on search inputs (we render a custom button) */
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+
   /* High-visibility accessible focus rings across all interactive elements */
   :focus-visible {
     outline: 2px solid var(--color-ink);

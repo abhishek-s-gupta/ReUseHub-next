@@ -90,6 +90,7 @@ export interface Database {
           pickup_spot: string;
           status: ItemStatus;
           created_at: string;
+          search_vector?: string | null;
         };
         Insert: {
           id?: string;
