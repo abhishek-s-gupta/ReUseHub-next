@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ItemDetailClient } from '@/components/features/ItemDetailClient';
 import { PhasePlaceholder } from '@/components/features/PhasePlaceholder';
+import { siteConfig } from '@/config/site';
 import { SAMPLE_FRESH_ITEMS } from '@/lib/data/sample-landing';
 import { getItemDetail } from '@/lib/queries/item-detail';
 import { CONDITION_LABELS, isValidUuid } from '@/lib/validators/items';
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: ItemDetailPageProps): Promise
         title: item.title,
         description: desc,
         openGraph: {
-          title: `${item.title} · ReUseHub`,
+          title: `${item.title} · ${siteConfig.name}`,
           description: desc,
           images: firstPhoto ? [{ url: firstPhoto, alt: item.title }] : undefined,
         },
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: ItemDetailPageProps): Promise
 
   return {
     title: 'Item detail',
-    description: 'Discover and request reusable campus items on ReUseHub.',
+    description: `Discover and request reusable campus items on ${siteConfig.name}.`,
   };
 }
 

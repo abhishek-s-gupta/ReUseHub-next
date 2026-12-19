@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button, Input, Select, useToast, type SelectOption } from '@/components/ui';
+import { siteConfig } from '@/config/site';
 import { signUpAction } from '@/lib/actions/auth';
 import { createSignUpSchema, type SignUpFormValues } from '@/lib/validators/auth';
 
@@ -77,7 +78,7 @@ export function SignUpForm({
       if (result.redirectTo) {
         toast({
           title: 'Account created',
-          description: result.message ?? 'Welcome to ReUseHub!',
+          description: result.message ?? `Welcome to ${siteConfig.name}!`,
           variant: 'success',
         });
         router.push(result.redirectTo);

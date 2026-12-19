@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { siteConfig } from '@/config/site';
 import { requireAdminAccess } from '@/lib/queries/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { buildHandoversCsv, type AnonymizedHandoverCsvRow } from '@/lib/utils/impact-metrics';
@@ -43,7 +44,7 @@ export async function GET() {
     status: 200,
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': 'attachment; filename="reusehub-handovers.csv"',
+      'Content-Disposition': `attachment; filename="${siteConfig.shortName}-handovers.csv"`,
       'Cache-Control': 'no-store',
     },
   });

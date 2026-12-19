@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { siteConfig } from '@/config/site';
 
 export const size = {
   width: 1200,
@@ -6,7 +7,7 @@ export const size = {
 };
 
 export const contentType = 'image/png';
-export const alt = 'ReUseHub — Reuse everything on campus';
+export const alt = `${siteConfig.name} — ${siteConfig.tagline}`;
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -35,7 +36,7 @@ export default function OpenGraphImage() {
             }}
           />
           <span style={{ fontSize: '34px', fontWeight: 800, letterSpacing: '-0.04em' }}>
-            reusehub
+            {siteConfig.shortName}
           </span>
         </div>
 
@@ -52,7 +53,7 @@ export default function OpenGraphImage() {
             textTransform: 'uppercase',
           }}
         >
-          Digital Empowerment for All
+          {siteConfig.theme}
         </div>
       </div>
 
@@ -73,8 +74,7 @@ export default function OpenGraphImage() {
           <span style={{ color: '#FF5A2C' }}>.</span>
         </div>
         <div style={{ fontSize: '30px', color: '#675F54', lineHeight: 1.35 }}>
-          Campus-only platform for lab kits, books, tools, and project materials — every handover
-          recorded.
+          {siteConfig.shortDescription}
         </div>
       </div>
 

@@ -84,6 +84,29 @@
   .shadow-editorial-hover {
     box-shadow: var(--shadow-hover);
   }
+
+  .footer-link {
+    position: relative;
+  }
+
+  .footer-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: var(--color-persimmon);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .footer-link:hover::after,
+  .footer-link:focus-visible::after {
+    transform: scaleX(1);
+  }
 }
 
 /* Marquee animation — 30s linear infinite */
@@ -123,5 +146,9 @@
   .animate-marquee,
   .animate-badge-spin {
     animation: none !important;
+  }
+
+  .footer-link::after {
+    transition: none !important;
   }
 }

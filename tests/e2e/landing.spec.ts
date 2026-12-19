@@ -28,20 +28,22 @@ test.describe('Phase 1 landing page & navigation', () => {
   test('navigates across all primary links and buttons', async ({ page }) => {
     await page.goto('/');
 
+    const headerLogo = page.getByRole('banner').getByRole('link', { name: 'ReUseHub home' });
+
     await page.getByRole('link', { name: /Browse items/i }).click();
     await expect(page).toHaveURL(/\/browse$/);
 
-    await page.getByRole('link', { name: 'ReUseHub home' }).click();
+    await headerLogo.click();
     await expect(page).toHaveURL(/\/$/);
 
     await page.locator('a[href="/list"]:visible').first().click();
     await expect(page).toHaveURL(/\/list$/);
 
-    await page.getByRole('link', { name: 'ReUseHub home' }).click();
+    await headerLogo.click();
     await page.getByRole('link', { name: 'View all' }).click();
     await expect(page).toHaveURL(/\/browse$/);
 
-    await page.getByRole('link', { name: 'ReUseHub home' }).click();
+    await headerLogo.click();
     await page.getByRole('link', { name: /List your first item/i }).click();
     await expect(page).toHaveURL(/\/list$/);
   });

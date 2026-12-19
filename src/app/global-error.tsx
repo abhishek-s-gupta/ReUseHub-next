@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { siteConfig } from '@/config/site';
 import { captureException } from '@/lib/monitoring';
 
 export default function GlobalError({
@@ -54,7 +55,7 @@ export default function GlobalError({
               textTransform: 'uppercase',
             }}
           >
-            ReUseHub
+            {siteConfig.name}
           </p>
           <h1
             style={{

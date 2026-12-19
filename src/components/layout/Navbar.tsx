@@ -18,6 +18,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { getButtonClasses } from '@/components/ui/Button';
 import { NotificationBell } from '@/components/features/NotificationBell';
+import { siteConfig } from '@/config/site';
 import { signOutAction, type CurrentUserSummary } from '@/lib/actions/auth';
 import type { NotificationRecord } from '@/lib/queries/notifications';
 import { cn } from '@/lib/utils';
@@ -109,10 +110,10 @@ export function Navbar({ user = null, notifications }: NavbarProps) {
         <Link
           href="/"
           className="inline-flex min-h-[44px] items-center gap-2 rounded-pill pr-2 font-display text-[22px] font-extrabold tracking-[-0.04em] text-ink"
-          aria-label="ReUseHub home"
+          aria-label={`${siteConfig.name} home`}
         >
           <span aria-hidden="true" className="inline-block h-3 w-3 rounded-full bg-persimmon" />
-          <span>reusehub</span>
+          <span>{siteConfig.shortName}</span>
         </Link>
 
         {/* Desktop Navigation */}

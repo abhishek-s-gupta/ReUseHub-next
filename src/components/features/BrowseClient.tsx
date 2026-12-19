@@ -16,6 +16,7 @@ import {
 import { Button, Card, getButtonClasses, ItemCardSkeleton, Select, Tag } from '@/components/ui';
 import { BrowseItemCard } from '@/components/features/BrowseItemCard';
 import { ItemIllustration } from '@/components/features/ItemIllustrations';
+import { siteConfig } from '@/config/site';
 import type { LookupOption } from '@/lib/actions/items';
 import type { BrowseQueryResult } from '@/lib/queries/browse';
 import {
@@ -478,7 +479,7 @@ export function BrowseClient({
                 {result.state === 'unconfigured'
                   ? 'Once Supabase is connected in .env.local and seeded, every non-archived campus item will appear here with full-text search and filters.'
                   : !isSignedIn && activeFilterCount === 0
-                    ? 'ReUseHub is campus-only. Sign in with your college email to explore available lab kits, books, and tools.'
+                    ? `${siteConfig.name} is campus-only. Sign in with your college email to explore available lab kits, books, and tools.`
                     : 'Try broadening your search, removing a filter, or switching to another department.'}
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">

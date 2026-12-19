@@ -4,7 +4,7 @@ Campus-only platform where students and departments pass on usable lab kits, boo
 
 **Theme:** Digital Empowerment for All · **Context:** IDEA Lab-1
 
-## Current Status — All 18 Phases Built, Hardened & Launch Ready
+## Current Status — All 19 Phases Built, Hardened & Launch Ready
 
 - **Phase 1:** Next.js App Router (TypeScript strict), Tailwind tokens (`src/styles/tokens.css`), `Bricolage Grotesque` + `DM Sans`, reusable UI kit (`Button`, `Card`, `Tag`, `Input`, `Select`, `Textarea`, `Skeleton`, `Toast`, `CountUp`, reduced-motion helpers), sticky navbar + wordmark footer, and editorial landing page.
 - **Phase 2 & Security Audit:** Supabase migrations (`0001`–`0003`), `handle_new_user` profile trigger, strict RLS + guard triggers on every table, `item-images` storage bucket policies, idempotent `supabase/seed.sql` (departments, categories, 3 demo users, 12 campus items), typed browser/server Supabase clients, session-refreshing middleware protecting `/list`, `/dashboard`, `/notifications`, `/saved`, and `/profile`, split-screen `/sign-in` & `/sign-up`, and SQL/unit security tests (`docs/SECURITY_AUDIT.md`).
@@ -24,6 +24,7 @@ Campus-only platform where students and departments pass on usable lab kits, boo
 - **Phase 16:** Trust, safety & feedback (`0014`) — admin-managed `pickup_spots`, private-address warnings on `/list`, dismissible `PickupSafetyTip`, `user_blocks` blocking requests, extended user reporting, DB-backed hourly rate limits (`check_db_rate_limit`), private `handover_feedback` with aggregate-only `get_owner_feedback_summary` (≥ 3 ratings), automatic admin review flagging (`profiles.flagged_for_review`), and SQL/unit privacy tests.
 - **Phase 17:** Honest impact metrics (`0015`) — admin-editable `categories.estimated_value` (INR ₹), `/impact` clearly separated into verified facts (`items listed`, `handovers completed`, `active members`) and labelled `Estimate` (`estimated money saved` with formula tooltip), plain-language `/impact/method` page, anonymized admin CSV export (`/admin/export-handovers` with formula-injection escaping), and formula/render tests.
 - **Phase 18:** Launch readiness (`0016`) — PII-free analytics `events` table + weekly admin totals (`/admin/launch`), Open Graph & WhatsApp preview metadata, floating in-app `FeedbackWidget` saving to admin-only `feedback`, plain-language `/terms` & `/privacy` pages, two-step `Delete my account` anonymisation RPC (`delete_my_account`), and admin-controlled `SiteStatusBanner`.
+- **Phase 19:** Brand config, dark ink footer & site pages — centralized `src/config/site.ts` (brand strings, contact details, optional social links, feature flags, shared `PROHIBITED_ITEMS`), redesigned dark-ink `Footer` with persimmon hover-underline animations, faint bottom wordmark, optional stacked WhatsApp floating button, `"Report a problem"` wired to `FeedbackWidget`, real `/how-it-works`, `/safety`, `/faq` (keyboard-accessible accordion), `/contact` (Zod + rate-limited form), `/guidelines` pages, prohibited-items reminder on `/list`, shared report categories, and dynamic `/sitemap.xml`.
 
 ## Production Deployment Guide
 

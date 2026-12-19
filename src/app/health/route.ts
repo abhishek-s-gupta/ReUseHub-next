@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { siteConfig } from '@/config/site';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/env';
 
@@ -36,7 +37,7 @@ export async function GET() {
   return NextResponse.json(
     {
       status: healthy ? 'ok' : 'degraded',
-      service: 'reusehub',
+      service: siteConfig.shortName,
       timestamp: new Date().toISOString(),
       checks: {
         supabaseConfigured,

@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { siteConfig } from '@/config/site';
 import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getAllowedEmailDomain } from '@/lib/supabase/env';
@@ -187,7 +188,7 @@ export async function signUpAction(input: SignUpFormValues): Promise<AuthActionR
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'http://localhost:3000';
+  const siteUrl = siteConfig.url;
   const nextPath = sanitizeRedirectPath(parsed.data.next, '/dashboard');
 
   const parsedDepartmentId =
@@ -229,7 +230,7 @@ export async function signUpAction(input: SignUpFormValues): Promise<AuthActionR
       return {
         ok: true,
         redirectTo: nextPath,
-        message: 'Welcome to ReUseHub! Your campus account is ready.',
+        message: `Welcome to ${siteConfig.name}! Your campus account is ready.`,
       };
     }
 

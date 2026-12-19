@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,6 +10,7 @@ import { Button, Input, Select, Skeleton, Tag, Textarea, useToast } from '@/comp
 import { PhotoDropzone, type PhotoSlotItem } from '@/components/features/PhotoDropzone';
 import { ItemPreviewCard } from '@/components/features/ItemPreviewCard';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
+import { PROHIBITED_ITEMS } from '@/config/site';
 import { improveDescriptionAction, suggestListingAction } from '@/lib/actions/ai-assist';
 import {
   archiveItemAction,
@@ -804,6 +806,22 @@ export function ItemForm({
               disabled={busy}
               {...register('description')}
             />
+          </div>
+
+          {/* Prohibited items reminder synced with /guidelines */}
+          <div className="rounded-input border border-sand bg-paper/70 p-4 font-sans text-xs leading-relaxed text-mute">
+            <p className="font-semibold text-ink">
+              Prohibited items — not allowed on campus reuse listings:
+            </p>
+            <p className="mt-1">
+              {PROHIBITED_ITEMS.map((item) => item.label).join(' · ')}.{' '}
+              <Link
+                href="/guidelines"
+                className="font-semibold text-ink underline hover:text-ink/75"
+              >
+                Read community guidelines
+              </Link>
+            </p>
           </div>
 
           {serverError ? (

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Card } from '@/components/ui';
+import { siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Privacy notice',
+  description: `What data ${siteConfig.name} stores, who can see it, and how to delete your account.`,
 };
 
 export default function PrivacyPage() {
@@ -59,6 +61,20 @@ export default function PrivacyPage() {
           and click <strong>Delete my account</strong>. This removes your saved items,
           notifications, blocks, and profile details, and anonymises completed handovers as{' '}
           <strong>Deleted member</strong>.
+        </p>
+        <p className="text-mute">
+          Questions about privacy on {siteConfig.name}? Email{' '}
+          <a
+            href={`mailto:${siteConfig.supportEmail}`}
+            className="font-semibold text-ink underline"
+          >
+            {siteConfig.supportEmail}
+          </a>{' '}
+          or reach out via{' '}
+          <Link href="/contact" className="font-semibold text-ink underline">
+            Contact
+          </Link>
+          .
         </p>
       </Card>
     </section>

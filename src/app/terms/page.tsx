@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Card } from '@/components/ui';
+import { siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Terms of use',
+  description: `Plain-language terms of use and community rules for ${siteConfig.name}.`,
 };
 
 export default function TermsPage() {
@@ -20,8 +22,8 @@ export default function TermsPage() {
         className="mt-8 space-y-5 p-7 font-sans text-sm leading-relaxed text-ink sm:p-10"
       >
         <p>
-          ReUseHub is a campus-only sharing and reuse platform built for verified college students
-          and staff. No payments or off-campus shipping take place on the platform.
+          {siteConfig.name} is a campus-only sharing and reuse platform built for verified college
+          students and staff. No payments or off-campus shipping take place on the platform.
         </p>
         <h2 className="font-display text-xl font-extrabold">Community expectations</h2>
         <ul className="list-disc space-y-2 pl-5 text-mute">
@@ -40,10 +42,21 @@ export default function TermsPage() {
           log.
         </p>
         <p className="text-mute">
-          Questions about your data? Read our{' '}
+          See our{' '}
+          <Link href="/guidelines" className="font-semibold text-ink underline">
+            Community guidelines
+          </Link>{' '}
+          for prohibited items, or read our{' '}
           <Link href="/privacy" className="font-semibold text-ink underline">
             Privacy notice
           </Link>
+          . Questions? Email{' '}
+          <a
+            href={`mailto:${siteConfig.supportEmail}`}
+            className="font-semibold text-ink underline"
+          >
+            {siteConfig.supportEmail}
+          </a>
           .
         </p>
       </Card>

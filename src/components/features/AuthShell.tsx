@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ItemIllustration } from '@/components/features/ItemIllustrations';
+import { siteConfig } from '@/config/site';
 
 export interface AuthShellProps {
   children: ReactNode;
@@ -17,11 +18,11 @@ export function AuthShell({ children }: AuthShellProps) {
       <aside className="radial-highlight-pine relative flex flex-col justify-between overflow-hidden bg-pine px-6 py-8 text-paper sm:px-10 sm:py-10 lg:sticky lg:top-0 lg:h-screen lg:px-14 lg:py-12">
         <Link
           href="/"
-          aria-label="ReUseHub home"
+          aria-label={`${siteConfig.name} home`}
           className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-pill pr-2 font-display text-[22px] font-extrabold tracking-[-0.04em] text-paper transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
         >
           <span aria-hidden="true" className="inline-block h-3 w-3 rounded-full bg-persimmon" />
-          <span>reusehub</span>
+          <span>{siteConfig.shortName}</span>
         </Link>
 
         <div className="my-10 lg:my-0">

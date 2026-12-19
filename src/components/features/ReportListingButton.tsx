@@ -3,7 +3,8 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, CheckCircle2, Flag, Loader2, X } from 'lucide-react';
-import { Button, Textarea, useToast } from '@/components/ui';
+import { Button, Select, Textarea, useToast } from '@/components/ui';
+import { REPORT_REASON_CATEGORIES } from '@/config/site';
 import { reportListingAction } from '@/lib/actions/reports';
 import { MAX_REPORT_REASON_LENGTH, MIN_REPORT_REASON_LENGTH } from '@/lib/validators/admin';
 
@@ -24,6 +25,7 @@ export function ReportListingButton({
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [category, setCategory] = useState<string>(REPORT_REASON_CATEGORIES[0]?.value ?? 'Other');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -41,20 +43,19 @@ export function ReportListingButton({
     event.preventDefault();
     setError(null);
 
-    const trimmed = reason.trim();
-    if (trimmed.length < MIN_REPORT_REASON_LENGTH) {
-      setError(
-        `Please provide at least ${MIN_REPORT_REASON_LENGTH} characters explaining the issue.`,
-      );
+    const detail = reason.trim();
+    const composed = `[${category}] ${detail}`;
+    if (detail.length < 4 || composed.length < MIN_REPORT_REASON_LENGTH) {
+      setError('Please add a brief note explaining the issue.');
       return;
     }
-    if (trimmed.length > MAX_REPORT_REASON_LENGTH) {
-      setError(`Reason must be ${MAX_REPORT_REASON_LENGTH} characters or fewer.`);
+    if (composed.length > MAX_REPORT_REASON_LENGTH) {
+      setError(`Reason must be ${MAX_REPORT_REASON_LENGTH} characters or fewer in total.`);
       return;
     }
 
     startTransition(async () => {
-      const result = await reportListingAction({ itemId, reason: trimmed });
+      const result = await reportListingAction({ itemId, reason: composed });
       if (!result.ok) {
         if (result.code === 'UNAUTHORIZED') {
           router.push(returnHref);
@@ -115,17 +116,25 @@ export function ReportListingButton({
             </button>
           </div>
 
+          <Select
+            label="Category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            options={REPORT_REASON_CATEGORIES}
+            disabled={isPending}
+          />
+
           <Textarea
-            label="What is wrong with this listing?"
-            placeholder="Describe misleading details, prohibited item, spam, or safety concern..."
+            label="Details"
+            placeholder="Describe why this listing breaks community guidelines..."
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            maxLength={MAX_REPORT_REASON_LENGTH}
+            maxLength={Math.max(10, MAX_REPORT_REASON_LENGTH - category.length - 3)}
             rows={3}
             disabled={isPending}
           />
           <p className="text-right font-sans text-[11px] text-mute">
-            {reason.trim().length}/{MAX_REPORT_REASON_LENGTH}
+            {`[${category}] ${reason.trim()}`.length}/{MAX_REPORT_REASON_LENGTH}
           </p>
 
           {error ? (

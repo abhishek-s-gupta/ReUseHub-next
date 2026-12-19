@@ -7,6 +7,11 @@ const ALL_ROUTES = [
   { path: '/wanted/new', titleContains: 'Post a wanted request' },
   { path: '/impact', titleContains: 'Impact' },
   { path: '/impact/method', titleContains: 'Impact methodology' },
+  { path: '/how-it-works', titleContains: 'How it works' },
+  { path: '/safety', titleContains: 'Safety tips' },
+  { path: '/faq', titleContains: 'FAQ' },
+  { path: '/contact', titleContains: 'Contact' },
+  { path: '/guidelines', titleContains: 'Community guidelines' },
   { path: '/privacy', titleContains: 'Privacy notice' },
   { path: '/terms', titleContains: 'Terms of use' },
   { path: '/dashboard', titleContains: 'My hub' },
@@ -81,5 +86,84 @@ test.describe('Phase 11 UI & BUTTON_AUDIT walkthrough', () => {
     await drawer.getByRole('link', { name: 'Impact' }).click();
     await expect(page).toHaveURL(/\/impact$/);
     await expect(drawer).toBeHidden();
+  });
+
+  test('every footer link navigates cleanly, Report a problem opens feedback, and FAQ accordion works with keyboard', async ({
+    page,
+  }) => {
+    const footerLinks = [
+      { label: 'Home', url: /\/$/ },
+      { label: 'Browse', url: /\/browse$/ },
+      { label: 'List an item', url: /\/list$/ },
+      { label: 'Wanted board', url: /\/wanted$/ },
+      { label: 'Impact', url: /\/impact$/ },
+      { label: 'How it works', url: /\/how-it-works$/ },
+      { label: 'Safety tips', url: /\/safety$/ },
+      { label: 'FAQ', url: /\/faq$/ },
+      { label: 'Contact', url: /\/contact$/ },
+      { label: 'Terms', url: /\/terms$/ },
+      { label: 'Privacy', url: /\/privacy$/ },
+      { label: 'Community guidelines', url: /\/guidelines$/ },
+    ] as const;
+
+    const footer = page.locator('footer');
+    for (const item of footerLinks) {
+      await page.goto('/');
+      await footer.scrollIntoViewIfNeeded();
+      await footer.getByRole('link', { name: item.label, exact: true }).click();
+      await expect(page).toHaveURL(item.url);
+    }
+
+    // Footer logo and mailto link from siteConfig
+    await page.goto('/faq');
+    await footer.scrollIntoViewIfNeeded();
+    await expect(footer.locator('a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:support@/);
+    await footer.getByRole('link', { name: 'ReUseHub home' }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    // Prohibited items reminder on /list links to /guidelines
+    await page.goto('/list');
+    await expect(page.getByText(/Prohibited items/i)).toBeVisible();
+    await page.getByRole('link', { name: /Read community guidelines/i }).click();
+    await expect(page).toHaveURL(/\/guidelines$/);
+
+    // Report a problem opens the in-app feedback modal
+    await page.goto('/');
+    await footer.scrollIntoViewIfNeeded();
+    await footer.getByRole('button', { name: 'Report a problem' }).click();
+    await expect(page.getByRole('form', { name: /send feedback/i })).toBeVisible();
+    await page.getByRole('button', { name: /close feedback form/i }).click();
+
+    // FAQ keyboard-accessible accordion
+    await page.goto('/faq');
+    const secondQuestion = page.getByRole('button', {
+      name: /does anything cost money/i,
+    });
+    await secondQuestion.focus();
+    await expect(secondQuestion).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Enter');
+    await expect(secondQuestion).toHaveAttribute('aria-expanded', 'true');
+
+    // Contact form inline Zod validation
+    await page.goto('/contact');
+    await page.getByRole('button', { name: /send message/i }).click();
+    await expect(page.getByText(/at least 5 characters/i)).toBeVisible();
+  });
+
+  test('sitemap.xml includes all public and Phase 19 site pages', async ({ request }) => {
+    const res = await request.get('/sitemap.xml');
+    expect(res.status()).toBe(200);
+    const xml = await res.text();
+    for (const slug of [
+      '/how-it-works',
+      '/safety',
+      '/faq',
+      '/contact',
+      '/guidelines',
+      '/privacy',
+      '/terms',
+    ]) {
+      expect(xml).toContain(slug);
+    }
   });
 });

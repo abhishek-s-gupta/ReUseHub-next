@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MessageSquare, X } from 'lucide-react';
 import { Button, Input, Textarea, useToast } from '@/components/ui';
+import { OPEN_FEEDBACK_EVENT, siteConfig } from '@/config/site';
 import { submitFeedbackAction } from '@/lib/actions/launch';
 
 export function FeedbackWidget() {
@@ -16,6 +17,25 @@ export function FeedbackWidget() {
   const [contactEmail, setContactEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    const onOpenFeedback = () => setOpen(true);
+    window.addEventListener(OPEN_FEEDBACK_EVENT, onOpenFeedback);
+    return () => window.removeEventListener(OPEN_FEEDBACK_EVENT, onOpenFeedback);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  if (!siteConfig.features.feedbackWidget) {
+    return null;
+  }
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -40,14 +60,14 @@ export function FeedbackWidget() {
       setOpen(false);
       toast({
         title: 'Feedback sent!',
-        description: 'Thanks for helping improve ReUseHub.',
+        description: `Thanks for helping improve ${siteConfig.name}.`,
         variant: 'success',
       });
     });
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-2">
+    <div className="pointer-events-auto flex flex-col items-end gap-2">
       <AnimatePresence>
         {open ? (
           <motion.form
@@ -84,7 +104,7 @@ export function FeedbackWidget() {
               <Input
                 label="Email (optional)"
                 type="email"
-                placeholder="you@college.edu"
+                placeholder={`you@${siteConfig.domain}`}
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
                 disabled={isPending}
@@ -115,7 +135,7 @@ export function FeedbackWidget() {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label="Open feedback widget"
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-pill border border-sand bg-ink px-4 font-sans text-xs font-semibold text-paper shadow-soft transition-colors hover:bg-ink/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-pill border border-paper/20 bg-ink px-4 font-sans text-xs font-semibold text-paper shadow-soft transition-colors hover:bg-ink/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-persimmon"
       >
         <MessageSquare className="h-4 w-4" aria-hidden="true" />
         <span>Feedback</span>

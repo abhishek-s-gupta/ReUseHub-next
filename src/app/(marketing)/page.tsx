@@ -13,6 +13,7 @@ import { HeroCollage } from '@/components/features/HeroCollage';
 import { HeroInlineBadge, ItemIllustration } from '@/components/features/ItemIllustrations';
 import { ItemCard } from '@/components/features/ItemCard';
 import { MarqueeBand } from '@/components/features/MarqueeBand';
+import { siteConfig } from '@/config/site';
 import {
   HOW_IT_WORKS_STEPS,
   SAMPLE_FRESH_ITEMS,
@@ -26,7 +27,7 @@ export default function LandingPage() {
       <section className="mx-auto w-full max-w-container px-5 pb-10 pt-5 sm:px-8 sm:pb-14 sm:pt-7">
         <FadeUp delay={0} duration={0.75}>
           <Tag variant="butter" className="px-4 py-1.5 text-xs font-semibold sm:text-[13px]">
-            Digital Empowerment for All · Campus edition
+            {siteConfig.theme} · Campus edition
           </Tag>
         </FadeUp>
 
@@ -71,10 +72,12 @@ export default function LandingPage() {
       {/* 2. Rotated Marquee Band */}
       <MarqueeBand />
 
-      {/* 3. Bento Grid — Why ReUseHub */}
+      {/* 3. Bento Grid */}
       <section className="mx-auto w-full max-w-container px-5 py-16 sm:px-8 sm:py-24">
         <ScrollReveal>
-          <p className="font-sans text-label font-semibold uppercase text-mute">Why ReUseHub</p>
+          <p className="font-sans text-label font-semibold uppercase text-mute">
+            Why {siteConfig.name}
+          </p>
           <h2 className="mt-4 max-w-[780px] font-display text-h2 font-extrabold tracking-[-0.04em] text-ink">
             Built like a marketplace. Works like a campus.
           </h2>
