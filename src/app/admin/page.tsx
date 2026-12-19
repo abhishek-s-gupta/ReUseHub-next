@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 import { Card, CountUp, getButtonClasses, Tag } from '@/components/ui';
 import { getAdminAuditLogs, getAdminPlatformStats } from '@/lib/queries/admin';
 import { formatAuditAction } from '@/lib/validators/admin';
@@ -128,6 +128,13 @@ export default async function AdminOverviewPage() {
             >
               Manage users
             </Link>
+            <a
+              href="/admin/export-handovers"
+              className={getButtonClasses({ variant: 'outline', size: 'sm' })}
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Export handovers CSV</span>
+            </a>
           </div>
         </Card>
 

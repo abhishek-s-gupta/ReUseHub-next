@@ -39,14 +39,17 @@ export interface Database {
         Row: {
           id: number;
           name: string;
+          estimated_value: number;
         };
         Insert: {
           id?: number;
           name: string;
+          estimated_value?: number;
         };
         Update: {
           id?: number;
           name?: string;
+          estimated_value?: number;
         };
         Relationships: [];
       };
@@ -710,6 +713,19 @@ export interface Database {
       check_db_rate_limit: {
         Args: { p_action: string; p_limit: number; p_window_seconds?: number };
         Returns: boolean;
+      };
+      get_honest_impact_metrics: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      admin_export_handovers_csv: {
+        Args: Record<PropertyKey, never>;
+        Returns: Array<{
+          completed_date: string;
+          category_name: string;
+          department_name: string;
+          estimated_value_inr: number;
+        }>;
       };
     };
     Enums: {
