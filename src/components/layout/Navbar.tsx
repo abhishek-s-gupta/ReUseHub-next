@@ -29,6 +29,7 @@ interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { href: '/browse', label: 'Browse' },
+  { href: '/wanted', label: 'Wanted' },
   { href: '/list', label: 'List an item' },
   { href: '/impact', label: 'Impact' },
   { href: '/dashboard', label: 'My hub' },

@@ -30,6 +30,8 @@ export function NotificationIcon({ type, accent, className }: NotificationIconPr
         return <Handshake className="h-4 w-4" aria-hidden="true" />;
       case 'handover_completed':
         return <Sparkles className="h-4 w-4" aria-hidden="true" />;
+      case 'match':
+        return <Sparkles className="h-4 w-4" aria-hidden="true" />;
       default:
         return <Bell className="h-4 w-4" aria-hidden="true" />;
     }

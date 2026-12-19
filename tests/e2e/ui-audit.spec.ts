@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 const ALL_ROUTES = [
   { path: '/', titleContains: 'ReUseHub' },
   { path: '/browse', titleContains: 'Browse' },
+  { path: '/wanted', titleContains: 'Wanted board' },
+  { path: '/wanted/new', titleContains: 'Post a wanted request' },
   { path: '/impact', titleContains: 'Impact' },
   { path: '/dashboard', titleContains: 'My hub' },
   { path: '/list', titleContains: 'List an item' },

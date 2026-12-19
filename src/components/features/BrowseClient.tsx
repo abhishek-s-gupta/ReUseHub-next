@@ -26,6 +26,7 @@ import {
   type BrowseSort,
 } from '@/lib/validators/browse';
 import { ITEM_CONDITION_OPTIONS } from '@/lib/validators/items';
+import { buildWantedPostHrefFromQuery } from '@/lib/validators/wanted';
 import type { ItemCondition } from '@/lib/supabase/database.types';
 import { cn } from '@/lib/utils';
 
@@ -500,6 +501,12 @@ export function BrowseClient({
                     List an item
                   </Link>
                 )}
+                <Link
+                  href={buildWantedPostHrefFromQuery(params.q)}
+                  className={getButtonClasses({ variant: 'outline', size: 'md' })}
+                >
+                  Looking for something? Post a request
+                </Link>
               </div>
             </Card>
           ) : (

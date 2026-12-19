@@ -7,6 +7,7 @@ export type NotificationKind =
   | 'request_cancelled'
   | 'handover_confirmation_needed'
   | 'handover_completed'
+  | 'match'
   | 'other';
 
 export interface NotificationPresentation {
@@ -89,6 +90,38 @@ export function formatNotification(type: string, rawPayload: Json): Notification
         href,
         accent: 'available',
       };
+    case 'match': {
+      const wantedTitle = readString(payload, 'wanted_title') ?? 'your wanted post';
+      return {
+        type: 'match',
+        title: 'Match found on campus!',
+        body: `"${itemTitle}" may match "${wantedTitle}".`,
+        href,
+        accent: 'butter',
+      };
+    }
+    case 'wanted_offer_accepted': {
+      const wantedId = readString(payload, 'wanted_id');
+      const title = readString(payload, 'title') ?? 'a wanted post';
+      return {
+        type: 'request_approved',
+        title: 'Offer accepted!',
+        body: `Your offer for "${title}" was accepted.`,
+        href: itemId ? href : wantedId ? `/wanted/${encodeURIComponent(wantedId)}` : '/wanted',
+        accent: 'available',
+      };
+    }
+    case 'wanted_offer_declined': {
+      const wantedId = readString(payload, 'wanted_id');
+      const title = readString(payload, 'title') ?? 'a wanted post';
+      return {
+        type: 'request_declined',
+        title: 'Offer declined',
+        body: `Another offer was chosen for "${title}".`,
+        href: wantedId ? `/wanted/${encodeURIComponent(wantedId)}` : '/wanted',
+        accent: 'sand',
+      };
+    }
     case 'listing_moderated':
       return {
         type: 'other',

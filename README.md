@@ -19,6 +19,7 @@ Campus-only platform where students and departments pass on usable lab kits, boo
 - **Phase 11:** Automated testing — `pnpm run check` (`lint && typecheck && test && test:e2e`), 10 Vitest unit suites (80/80 tests), and Playwright Chromium E2E suites across `desktop-1280` and `mobile-390` (`tests/e2e/landing.spec.ts`, `tests/e2e/ui-audit.spec.ts`, `tests/e2e/core-flows.spec.ts` covering flows a–h, with live Supabase lifecycle a–f automatically gated when `.env.local` is absent).
 - **Phase 12:** Final security & performance audit ([AUDIT.md](AUDIT.md)) — HTTP security headers (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `HSTS`, `COOP`), `next/image` `remotePatterns`, sliding-window server-action rate limiting, unvalidated cleanup path fix in `createItemAction`, explicit `getUser()` guards in `handover.ts`, and unit tests for headers & rate limits.
 - **Phase 13:** Production deployment & demo prep — `GET /health` monitoring route, Sentry-ready `src/lib/monitoring.ts` wired into `error.tsx` & `global-error.tsx`, idempotent presentation seed `supabase/seed_demo.sql`, 5-minute walkthrough `DEMO_SCRIPT.md`, deployment checklist, and rollback guide.
+- **Phase 14:** Wanted board — `wanted_posts` & `wanted_offers` (`0011`–`0012`), transactional `accept_wanted_offer` bridging offered items into `requests`/`handovers`/`reserved`, `AFTER INSERT` match notification trigger (`type = 'match'`), `/wanted`, `/wanted/new`, `/wanted/[id]`, nav link, and Browse empty-state pre-fill prompt.
 
 ## Production Deployment Guide
 
