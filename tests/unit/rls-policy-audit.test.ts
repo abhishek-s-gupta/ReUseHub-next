@@ -1,0 +1,126 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const ROOT = process.cwd();
+const MIGRATIONS_DIR = path.join(ROOT, 'supabase', 'migrations');
+
+function readAllMigrations(): string {
+  const files = fs
+    .readdirSync(MIGRATIONS_DIR)
+    .filter((file) => file.endsWith('.sql'))
+    .sort();
+  return files.map((file) => fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8')).join('\n');
+}
+
+function readHardeningMigration(): string {
+  return fs.readFileSync(path.join(MIGRATIONS_DIR, '202612190003_security_hardening.sql'), 'utf8');
+}
+
+describe('static RLS & storage security policy audit', () => {
+  const allSql = readAllMigrations();
+  const hardeningSql = readHardeningMigration();
+
+  it('enables RLS on every public table', () => {
+    const tables = [
+      'departments',
+      'categories',
+      'profiles',
+      'items',
+      'item_images',
+      'requests',
+      'handovers',
+      'saved_items',
+      'notifications',
+    ];
+
+    for (const table of tables) {
+      expect(allSql).toMatch(
+        new RegExp(`alter table public\\.${table} enable row level security`, 'i'),
+      );
+    }
+  });
+
+  it('revokes table access from anon on private/user tables', () => {
+    expect(hardeningSql).toMatch(/revoke all on table[\s\S]*public\.profiles[\s\S]*from anon/i);
+    expect(hardeningSql).toMatch(
+      /revoke all on table[\s\S]*public\.notifications[\s\S]*from anon/i,
+    );
+  });
+
+  it('never allows authenticated or anon users to insert into notifications', () => {
+    expect(allSql).not.toMatch(/on public\.notifications\s+for insert/i);
+  });
+
+  it('never allows authenticated users to update saved_items', () => {
+    expect(allSql).not.toMatch(/on public\.saved_items\s+for update/i);
+  });
+
+  it('pins search_path on every SECURITY DEFINER function', () => {
+    const sqlWithoutComments = allSql.replace(/--.*$/gm, '');
+    const matches = sqlWithoutComments.match(/security definer[\s\S]{0,120}/gi) ?? [];
+    expect(matches.length).toBeGreaterThanOrEqual(7);
+    for (const snippet of matches) {
+      expect(snippet.toLowerCase()).toContain('set search_path = public');
+    }
+  });
+
+  it('attaches column-immutability & state-machine guard triggers', () => {
+    expect(hardeningSql).toMatch(/create trigger trg_guard_profile_update/i);
+    expect(hardeningSql).toMatch(/create trigger trg_guard_item_mutation/i);
+    expect(hardeningSql).toMatch(/create trigger trg_guard_request_mutation/i);
+    expect(hardeningSql).toMatch(/create trigger trg_guard_handover_mutation/i);
+    expect(hardeningSql).toMatch(/create trigger trg_sync_completed_handover/i);
+    expect(hardeningSql).toMatch(/create trigger trg_guard_notification_update/i);
+  });
+
+  it('validates item_images paths against spoofing and external URLs', () => {
+    expect(hardeningSql).toMatch(/path like \(auth\.uid\(\)::text \|\| '\/%'\)/i);
+    expect(hardeningSql).toMatch(/path not like '%\.\.%'/i);
+    expect(hardeningSql).toMatch(/position\(chr\(92\) in path\) = 0/i);
+    expect(hardeningSql).toMatch(/path not like '%:\/\/%'/i);
+    expect(hardeningSql).toMatch(/pg_trigger_depth\(\) > 1/i);
+  });
+
+  it('blocks handover item_id mismatch and forged requester confirmations', () => {
+    expect(hardeningSql).toMatch(/r\.item_id = handovers\.item_id/i);
+    expect(hardeningSql).toMatch(/r\.status = 'approved'/i);
+    expect(hardeningSql).toMatch(/requester_confirmed_at is null/i);
+  });
+
+  it('blocks saving another user archived items', () => {
+    expect(hardeningSql).toMatch(/i\.status <> 'archived'[\s\S]*i\.owner_id = auth\.uid\(\)/i);
+  });
+
+  it('restricts storage bucket writes to own folder and blocks path traversal + bad extensions', () => {
+    expect(hardeningSql).toMatch(/bucket_id = 'item-images'/i);
+    expect(hardeningSql).toMatch(/\(storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/i);
+    expect(hardeningSql).toMatch(/name not like '%\.\.%'/i);
+    expect(hardeningSql).toMatch(
+      /storage\.extension\(name\)\) in \('jpg', 'jpeg', 'png', 'webp'\)/i,
+    );
+  });
+
+  it('revokes direct RPC execution on trigger functions and restricts is_admin', () => {
+    expect(hardeningSql).toMatch(
+      /revoke execute on function public\.is_admin\(\) from public, anon/i,
+    );
+    expect(hardeningSql).toMatch(
+      /revoke execute on function public\.handle_new_user\(\) from public, anon, authenticated/i,
+    );
+    expect(hardeningSql).toMatch(
+      /revoke execute on function public\.guard_handover_mutation\(\) from public, anon, authenticated/i,
+    );
+  });
+
+  it('never leaks SUPABASE_SERVICE_ROLE_KEY into client-side code', () => {
+    const clientPaths = [
+      path.join(ROOT, 'src', 'lib', 'supabase', 'client.ts'),
+      path.join(ROOT, 'src', 'lib', 'supabase', 'env.ts'),
+    ];
+    for (const filePath of clientPaths) {
+      const content = fs.readFileSync(filePath, 'utf8');
+      expect(content).not.toMatch(/process\.env\.SUPABASE_SERVICE_ROLE_KEY/);
+    }
+  });
+});
