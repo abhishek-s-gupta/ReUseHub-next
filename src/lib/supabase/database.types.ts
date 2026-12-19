@@ -349,6 +349,14 @@ export interface Database {
         Args: { p_request_id: string };
         Returns: Json;
       };
+      get_user_dashboard_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      get_campus_impact_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
     };
     Enums: {
       item_status: ItemStatus;

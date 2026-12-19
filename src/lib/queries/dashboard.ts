@@ -1,5 +1,8 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { ItemCondition, ItemStatus, RequestStatus } from '@/lib/supabase/database.types';
+import type { MonthlyReusePoint } from '@/components/features/ReuseBarChart';
+import type { BrowseItemRecord } from '@/lib/queries/browse';
+import type { LookupOption } from '@/lib/actions/items';
 
 export interface DashboardRequestItem {
   requestId: string;
@@ -29,13 +32,26 @@ export interface DashboardListingSummary {
   createdAt: string;
 }
 
+export interface DashboardStats {
+  activeListings: number;
+  openRequests: number;
+  itemsReused: number;
+  thisSemester: number;
+  monthlySeries: MonthlyReusePoint[];
+}
+
 export interface DashboardDataResult {
   state: 'ok' | 'unconfigured' | 'unauthenticated' | 'error';
   userName?: string;
+  userEmail?: string;
+  userDepartmentId?: string;
+  departments: LookupOption[];
+  stats: DashboardStats;
   incomingRequests: DashboardRequestItem[];
   outgoingRequests: DashboardRequestItem[];
+  savedItems: BrowseItemRecord[];
   listings: DashboardListingSummary[];
-  reusedCount: number;
+  reuseLog: DashboardRequestItem[];
   errorMessage?: string;
 }
 
@@ -49,15 +65,26 @@ function pickName(rel: RelName | RelName[] | null | undefined, fallback: string)
   return rel.name;
 }
 
+const EMPTY_STATS: DashboardStats = {
+  activeListings: 0,
+  openRequests: 0,
+  itemsReused: 0,
+  thisSemester: 0,
+  monthlySeries: [],
+};
+
 export async function getDashboardData(): Promise<DashboardDataResult> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     return {
       state: 'unconfigured',
+      departments: [],
+      stats: EMPTY_STATS,
       incomingRequests: [],
       outgoingRequests: [],
+      savedItems: [],
       listings: [],
-      reusedCount: 0,
+      reuseLog: [],
     };
   }
 
@@ -70,15 +97,20 @@ export async function getDashboardData(): Promise<DashboardDataResult> {
     if (authError || !user) {
       return {
         state: 'unauthenticated',
+        departments: [],
+        stats: EMPTY_STATS,
         incomingRequests: [],
         outgoingRequests: [],
+        savedItems: [],
         listings: [],
-        reusedCount: 0,
+        reuseLog: [],
       };
     }
 
-    const [{ data: profile }, { data: myItems }] = await Promise.all([
-      supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
+    const [profileRes, deptsRes, statsRes, myItemsRes, savedRes] = await Promise.all([
+      supabase.from('profiles').select('full_name, department_id').eq('id', user.id).maybeSingle(),
+      supabase.from('departments').select('id, name').order('name', { ascending: true }),
+      supabase.rpc('get_user_dashboard_stats'),
       supabase
         .from('items')
         .select(
@@ -96,9 +128,29 @@ export async function getDashboardData(): Promise<DashboardDataResult> {
         )
         .eq('owner_id', user.id)
         .order('created_at', { ascending: false }),
+      supabase
+        .from('saved_items')
+        .select(
+          `
+          item_id,
+          items (
+            id,
+            title,
+            description,
+            condition,
+            pickup_spot,
+            status,
+            created_at,
+            categories ( name ),
+            departments ( name ),
+            item_images ( path, position )
+          )
+          `,
+        )
+        .eq('user_id', user.id),
     ]);
 
-    const itemRows = (myItems ?? []) as unknown as Array<{
+    const itemRows = (myItemsRes.data ?? []) as unknown as Array<{
       id: string;
       title: string;
       condition: ItemCondition;
@@ -149,6 +201,21 @@ export async function getDashboardData(): Promise<DashboardDataResult> {
         .order('created_at', { ascending: false }),
     ]);
 
+    const mapHandover = (
+      raw:
+        | {
+            owner_confirmed_at: string | null;
+            requester_confirmed_at: string | null;
+            completed_at: string | null;
+          }
+        | {
+            owner_confirmed_at: string | null;
+            requester_confirmed_at: string | null;
+            completed_at: string | null;
+          }[]
+        | null,
+    ) => (Array.isArray(raw) ? raw[0] : raw);
+
     const incomingRequests: DashboardRequestItem[] = ((incomingRes.data ?? []) as unknown[]).map(
       (raw) => {
         const row = raw as {
@@ -164,20 +231,9 @@ export async function getDashboardData(): Promise<DashboardDataResult> {
             categories: RelName | RelName[] | null;
           } | null;
           profiles: { full_name: string } | null;
-          handovers:
-            | {
-                owner_confirmed_at: string | null;
-                requester_confirmed_at: string | null;
-                completed_at: string | null;
-              }
-            | {
-                owner_confirmed_at: string | null;
-                requester_confirmed_at: string | null;
-                completed_at: string | null;
-              }[]
-            | null;
+          handovers: Parameters<typeof mapHandover>[0];
         };
-        const ho = Array.isArray(row.handovers) ? row.handovers[0] : row.handovers;
+        const ho = mapHandover(row.handovers);
         return {
           requestId: row.id,
           itemId: row.item_id,
@@ -211,20 +267,9 @@ export async function getDashboardData(): Promise<DashboardDataResult> {
             categories: RelName | RelName[] | null;
             profiles: { full_name: string } | null;
           } | null;
-          handovers:
-            | {
-                owner_confirmed_at: string | null;
-                requester_confirmed_at: string | null;
-                completed_at: string | null;
-              }
-            | {
-                owner_confirmed_at: string | null;
-                requester_confirmed_at: string | null;
-                completed_at: string | null;
-              }[]
-            | null;
+          handovers: Parameters<typeof mapHandover>[0];
         };
-        const ho = Array.isArray(row.handovers) ? row.handovers[0] : row.handovers;
+        const ho = mapHandover(row.handovers);
         return {
           requestId: row.id,
           itemId: row.item_id,
@@ -242,6 +287,43 @@ export async function getDashboardData(): Promise<DashboardDataResult> {
         };
       },
     );
+
+    const savedItems: BrowseItemRecord[] = ((savedRes.data ?? []) as unknown[])
+      .map((raw): BrowseItemRecord | null => {
+        const wrapper = raw as {
+          items: {
+            id: string;
+            title: string;
+            description: string | null;
+            condition: ItemCondition;
+            pickup_spot: string;
+            status: ItemStatus;
+            created_at: string;
+            categories: RelName | RelName[] | null;
+            departments: RelName | RelName[] | null;
+            item_images: { path: string; position: number }[] | null;
+          } | null;
+        };
+        const row = wrapper.items;
+        if (!row || row.status === 'archived') return null;
+        const firstPath = [...(row.item_images ?? [])].sort((a, b) => a.position - b.position)[0]
+          ?.path;
+        return {
+          id: row.id,
+          title: row.title,
+          description: row.description,
+          condition: row.condition,
+          pickupSpot: row.pickup_spot,
+          status: row.status,
+          createdAt: row.created_at,
+          categoryName: pickName(row.categories, 'Campus'),
+          departmentName: pickName(row.departments, 'Campus'),
+          coverUrl: firstPath
+            ? supabase.storage.from('item-images').getPublicUrl(firstPath).data.publicUrl
+            : null,
+        };
+      })
+      .filter((entry): entry is BrowseItemRecord => entry !== null);
 
     const listings: DashboardListingSummary[] = itemRows.map((row) => {
       const firstPath = [...(row.item_images ?? [])].sort((a, b) => a.position - b.position)[0]
@@ -261,23 +343,62 @@ export async function getDashboardData(): Promise<DashboardDataResult> {
       };
     });
 
-    const reusedCount = listings.filter((l) => l.status === 'handed_over').length;
+    const rpcStats = (statsRes.data ?? {}) as {
+      active_listings?: number;
+      open_requests?: number;
+      items_reused?: number;
+      this_semester?: number;
+      monthly_series?: MonthlyReusePoint[];
+    };
+
+    const stats: DashboardStats = {
+      activeListings: Number(
+        rpcStats.active_listings ??
+          listings.filter((l) => l.status === 'available' || l.status === 'reserved').length,
+      ),
+      openRequests: Number(
+        rpcStats.open_requests ?? incomingRequests.filter((r) => r.status === 'pending').length,
+      ),
+      itemsReused: Number(
+        rpcStats.items_reused ?? listings.filter((l) => l.status === 'handed_over').length,
+      ),
+      thisSemester: Number(
+        rpcStats.this_semester ?? listings.filter((l) => l.status === 'handed_over').length,
+      ),
+      monthlySeries: Array.isArray(rpcStats.monthly_series) ? rpcStats.monthly_series : [],
+    };
+
+    const reuseLog = [...incomingRequests, ...outgoingRequests]
+      .filter((r) => r.status === 'completed')
+      .sort(
+        (a, b) =>
+          new Date(b.completedAt ?? b.createdAt).getTime() -
+          new Date(a.completedAt ?? a.createdAt).getTime(),
+      );
 
     return {
       state: 'ok',
-      userName: profile?.full_name ?? user.email?.split('@')[0] ?? 'Member',
+      userName: profileRes.data?.full_name ?? user.email?.split('@')[0] ?? 'Member',
+      userEmail: user.email ?? '',
+      userDepartmentId: profileRes.data?.department_id ? String(profileRes.data.department_id) : '',
+      departments: (deptsRes.data ?? []).map((d) => ({ value: String(d.id), label: d.name })),
+      stats,
       incomingRequests,
       outgoingRequests,
+      savedItems,
       listings,
-      reusedCount,
+      reuseLog,
     };
   } catch {
     return {
       state: 'error',
+      departments: [],
+      stats: EMPTY_STATS,
       incomingRequests: [],
       outgoingRequests: [],
+      savedItems: [],
       listings: [],
-      reusedCount: 0,
+      reuseLog: [],
       errorMessage: 'Could not load your reuse hub right now.',
     };
   }

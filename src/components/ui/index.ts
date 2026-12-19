@@ -20,6 +20,7 @@ export {
   type ToastVariant,
   type ToastViewProps,
 } from './Toast';
+export { CountUp, type CountUpProps } from './CountUp';
 export {
   EDITORIAL_EASE,
   FadeUp,
