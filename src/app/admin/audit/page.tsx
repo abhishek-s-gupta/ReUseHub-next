@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Card, getButtonClasses, Tag } from '@/components/ui';
@@ -5,6 +6,10 @@ import { getAdminAuditLogs } from '@/lib/queries/admin';
 import { formatAuditAction } from '@/lib/validators/admin';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Admin — Audit log',
+};
 
 interface AdminAuditPageProps {
   searchParams: Promise<{ page?: string }>;

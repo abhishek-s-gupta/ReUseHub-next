@@ -1,8 +1,13 @@
+import type { Metadata } from 'next';
 import { Card } from '@/components/ui';
 import { AdminUsersClient } from '@/components/features/AdminUsersClient';
 import { getAdminUsers } from '@/lib/queries/admin';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Admin — Users',
+};
 
 interface AdminUsersPageProps {
   searchParams: Promise<{ q?: string; status?: string; page?: string }>;

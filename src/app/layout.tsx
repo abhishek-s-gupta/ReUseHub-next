@@ -21,13 +21,29 @@ const dmSans = DM_Sans({
   display: 'swap',
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'ReUseHub — Reuse everything on campus',
     template: '%s · ReUseHub',
   },
   description:
     'A campus-only platform where lab kits, books, tools and project materials move from the people who are done with them to the people who need them.',
+  openGraph: {
+    type: 'website',
+    siteName: 'ReUseHub',
+    title: 'ReUseHub — Reuse everything on campus',
+    description:
+      'A campus-only platform where lab kits, books, tools and project materials move from the people who are done with them to the people who need them.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ReUseHub — Reuse everything on campus',
+    description:
+      'Campus-only reuse for lab kits, books, tools and project materials with every handover recorded.',
+  },
 };
 
 export default async function RootLayout({

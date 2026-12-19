@@ -179,7 +179,7 @@ export function BrowseClient({
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Arduino, textbook, drawing kit..."
-              className="min-h-[50px] w-full rounded-pill border border-sand bg-paper pl-11 pr-11 font-sans text-base text-ink shadow-sm transition-colors placeholder:text-mute/70 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15"
+              className="min-h-[50px] w-full rounded-pill border border-sand bg-paper pl-11 pr-11 font-sans text-base text-ink shadow-sm transition-colors placeholder:text-mute focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15"
             />
             {searchInput ? (
               <button

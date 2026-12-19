@@ -26,6 +26,11 @@
   h4 {
     font-family: var(--font-display), system-ui, sans-serif;
     letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   /* Ensure custom chevrons in <Select> never duplicate native arrows (incl. Chromium ::picker-icon) */

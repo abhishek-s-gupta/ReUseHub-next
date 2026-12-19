@@ -21,7 +21,7 @@ export function Tag({ variant = 'butter', className, ...props }: TagProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-pill px-3 py-1 font-sans text-xs font-semibold leading-none tracking-[-0.01em]',
+        'inline-flex items-center gap-1.5 rounded-pill px-3 py-1 font-sans text-xs font-semibold leading-none tracking-[-0.01em] transition-colors duration-200',
         VARIANT_CLASSES[variant],
         className,
       )}

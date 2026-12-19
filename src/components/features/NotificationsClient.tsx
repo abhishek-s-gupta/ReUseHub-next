@@ -148,7 +148,7 @@ export function NotificationsClient({
                         ) : null}
                       </div>
                       <p className="mt-0.5 font-sans text-sm text-mute">{view.body}</p>
-                      <p className="mt-1 font-sans text-xs text-mute/80">
+                      <p className="mt-1 font-sans text-xs text-mute">
                         {formatRelativeDate(item.createdAt)}
                       </p>
                     </div>
