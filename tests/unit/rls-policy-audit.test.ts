@@ -146,4 +146,39 @@ describe('static RLS & storage security policy audit', () => {
     expect(phase8).toMatch(/2097152/);
     expect(phase8).toMatch(/alter publication supabase_realtime add table public\.notifications/i);
   });
+
+  it('locks down admin reports, immutable audit_logs, suspension guards, and admin RPCs', () => {
+    const phase9 = fs.readFileSync(
+      path.join(MIGRATIONS_DIR, '202612190010_admin_reports_audit_and_suspend.sql'),
+      'utf8',
+    );
+    expect(phase9).toMatch(/alter table public\.reports enable row level security/i);
+    expect(phase9).toMatch(/alter table public\.audit_logs enable row level security/i);
+    expect(phase9).toMatch(/revoke all on table public\.reports from anon/i);
+    expect(phase9).toMatch(/revoke all on table public\.audit_logs from anon/i);
+    expect(phase9).toMatch(/revoke all on table public\.audit_logs from authenticated/i);
+    expect(phase9).toMatch(
+      /create policy "reports_select_admin_only"[\s\S]*using \(public\.is_admin\(\)\)/i,
+    );
+    expect(phase9).toMatch(
+      /create policy "audit_logs_select_admin_only"[\s\S]*using \(public\.is_admin\(\)\)/i,
+    );
+    expect(phase9).not.toMatch(/on public\.audit_logs\s+for insert/i);
+    expect(phase9).not.toMatch(/on public\.audit_logs\s+for update/i);
+    expect(phase9).not.toMatch(/on public\.audit_logs\s+for delete/i);
+    expect(phase9).toMatch(/create trigger trg_immutable_audit_logs/i);
+    expect(phase9).toMatch(/create trigger trg_block_suspended_item_insert/i);
+    expect(phase9).toMatch(/create trigger trg_block_suspended_request_insert/i);
+    expect(phase9).toMatch(/Only admins can change suspension status/i);
+
+    for (const fn of [
+      'admin_archive_item',
+      'admin_remove_item',
+      'admin_set_user_suspended',
+      'admin_resolve_report',
+      'get_admin_platform_stats',
+    ]) {
+      expect(phase9).toMatch(new RegExp(`revoke execute on function public\\.${fn}`, 'i'));
+    }
+  });
 });

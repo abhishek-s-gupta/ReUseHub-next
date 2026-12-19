@@ -12,6 +12,8 @@ export type ItemStatus = 'available' | 'reserved' | 'handed_over' | 'archived';
 export type RequestStatus = 'pending' | 'approved' | 'declined' | 'cancelled' | 'completed';
 export type ItemCondition = 'like_new' | 'good' | 'fair';
 export type UserRole = 'member' | 'admin';
+export type ReportStatus = 'open' | 'resolved' | 'dismissed';
+export type AuditTargetType = 'item' | 'user' | 'report';
 
 export interface Database {
   public: {
@@ -53,6 +55,9 @@ export interface Database {
           department_id: number | null;
           role: UserRole;
           avatar_path: string | null;
+          is_suspended: boolean;
+          suspended_at: string | null;
+          suspended_reason: string | null;
           created_at: string;
         };
         Insert: {
@@ -61,6 +66,9 @@ export interface Database {
           department_id?: number | null;
           role?: UserRole;
           avatar_path?: string | null;
+          is_suspended?: boolean;
+          suspended_at?: string | null;
+          suspended_reason?: string | null;
           created_at?: string;
         };
         Update: {
@@ -69,6 +77,9 @@ export interface Database {
           department_id?: number | null;
           role?: UserRole;
           avatar_path?: string | null;
+          is_suspended?: boolean;
+          suspended_at?: string | null;
+          suspended_reason?: string | null;
           created_at?: string;
         };
         Relationships: [
@@ -321,6 +332,105 @@ export interface Database {
           },
         ];
       };
+      reports: {
+        Row: {
+          id: string;
+          item_id: string;
+          reporter_id: string;
+          reason: string;
+          status: ReportStatus;
+          resolution_note: string | null;
+          resolved_by: string | null;
+          resolved_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          item_id: string;
+          reporter_id: string;
+          reason: string;
+          status?: ReportStatus;
+          resolution_note?: string | null;
+          resolved_by?: string | null;
+          resolved_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          item_id?: string;
+          reporter_id?: string;
+          reason?: string;
+          status?: ReportStatus;
+          resolution_note?: string | null;
+          resolved_by?: string | null;
+          resolved_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reports_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_reporter_id_fkey';
+            columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_resolved_by_fkey';
+            columns: ['resolved_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      audit_logs: {
+        Row: {
+          id: string;
+          actor_id: string | null;
+          action: string;
+          target_type: AuditTargetType;
+          target_id: string;
+          summary: string;
+          metadata: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          actor_id?: string | null;
+          action: string;
+          target_type: AuditTargetType;
+          target_id: string;
+          summary: string;
+          metadata?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          actor_id?: string | null;
+          action?: string;
+          target_type?: AuditTargetType;
+          target_id?: string;
+          summary?: string;
+          metadata?: Json;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'audit_logs_actor_id_fkey';
+            columns: ['actor_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -357,6 +467,31 @@ export interface Database {
         Returns: Json;
       };
       get_campus_impact_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      admin_archive_item: {
+        Args: { p_item_id: string; p_reason?: string | null };
+        Returns: Json;
+      };
+      admin_remove_item: {
+        Args: { p_item_id: string; p_reason?: string | null };
+        Returns: Json;
+      };
+      admin_set_user_suspended: {
+        Args: { p_user_id: string; p_suspend: boolean; p_reason?: string | null };
+        Returns: Json;
+      };
+      admin_resolve_report: {
+        Args: {
+          p_report_id: string;
+          p_resolution: 'resolved' | 'dismissed';
+          p_note?: string | null;
+          p_archive_item?: boolean;
+        };
+        Returns: Json;
+      };
+      get_admin_platform_stats: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };

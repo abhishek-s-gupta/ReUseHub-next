@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   PlusCircle,
+  ShieldCheck,
   UserCircle2,
   X,
 } from 'lucide-react';
@@ -239,6 +240,17 @@ export function Navbar({ user = null, notifications }: NavbarProps) {
                           <UserCircle2 className="h-4 w-4 text-mute" aria-hidden="true" />
                           <span>Profile</span>
                         </Link>
+                        {user.role === 'admin' ? (
+                          <Link
+                            href="/admin"
+                            role="menuitem"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex min-h-[44px] items-center gap-2.5 rounded-input px-3 font-sans text-sm font-semibold text-ink transition-colors hover:bg-butter/40"
+                          >
+                            <ShieldCheck className="h-4 w-4 text-ink" aria-hidden="true" />
+                            <span>Admin console</span>
+                          </Link>
+                        ) : null}
                       </div>
                       <div className="mt-1 border-t border-sand pt-1">
                         <form action={signOutAction}>
@@ -361,6 +373,20 @@ export function Navbar({ user = null, notifications }: NavbarProps) {
                       <span>Profile</span>
                     </Link>
                   </li>
+                  {user.role === 'admin' ? (
+                    <li>
+                      <Link
+                        href="/admin"
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          'flex min-h-[48px] items-center justify-between rounded-input px-3 font-sans text-base font-semibold text-ink transition-colors hover:bg-butter/40',
+                          isActive('/admin') && 'bg-butter/40',
+                        )}
+                      >
+                        <span>Admin console</span>
+                      </Link>
+                    </li>
+                  ) : null}
                 </>
               ) : null}
             </ul>

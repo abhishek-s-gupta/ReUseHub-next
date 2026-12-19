@@ -18,6 +18,7 @@ import { Button, Card, getButtonClasses, Tag, Textarea, useToast } from '@/compo
 import { BrowseItemCard } from '@/components/features/BrowseItemCard';
 import { HandoverTimeline } from '@/components/features/HandoverTimeline';
 import { ItemGallery } from '@/components/features/ItemGallery';
+import { ReportListingButton } from '@/components/features/ReportListingButton';
 import { RequestActionButtons } from '@/components/features/RequestActionButtons';
 import { archiveItemAction } from '@/lib/actions/items';
 import {
@@ -580,6 +581,15 @@ export function ItemDetailClient({ item }: ItemDetailClientProps) {
                 </Button>
               </div>
             )}
+
+            {!item.isOwner && !item.isAdmin && item.status !== 'archived' ? (
+              <ReportListingButton
+                itemId={item.id}
+                itemTitle={item.title}
+                isSignedIn={item.isSignedIn}
+                returnHref={signInReturnHref}
+              />
+            ) : null}
           </div>
         </div>
       </section>

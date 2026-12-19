@@ -89,6 +89,34 @@ export function formatNotification(type: string, rawPayload: Json): Notification
         href,
         accent: 'available',
       };
+    case 'listing_moderated':
+      return {
+        type: 'other',
+        title: 'Listing updated by admin',
+        body: reason
+          ? `"${itemTitle}" was moderated — ${reason}`
+          : `"${itemTitle}" was moderated by a campus admin.`,
+        href: itemId ? href : '/dashboard',
+        accent: 'butter',
+      };
+    case 'account_suspended':
+      return {
+        type: 'other',
+        title: 'Account suspended',
+        body: reason
+          ? `Your account was suspended: ${reason}`
+          : 'Your account was suspended by a campus admin.',
+        href: '/profile',
+        accent: 'persimmon',
+      };
+    case 'account_restored':
+      return {
+        type: 'other',
+        title: 'Account restored',
+        body: 'Your account suspension has been lifted. You can list and request items again.',
+        href: '/dashboard',
+        accent: 'available',
+      };
     default:
       return {
         type: 'other',
