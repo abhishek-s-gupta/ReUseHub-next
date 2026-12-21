@@ -193,3 +193,5 @@ BUTTON_AUDIT.md
 6. **Phase 6 (Built + Hardened):** Approval + handover RPCs
 7. **Phase 7 (Built):** Dashboard + impact
 8. **Phase 8 (Built):** Notifications, saved items, profile & optional digest Edge Function
+#   R e U s e H u b - n e x t  
+ 
