@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque, DM_Sans } from 'next/font/google';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/dm-sans';
 import { MotionConfig } from 'framer-motion';
 import { AppChrome } from '@/components/layout/AppChrome';
 import { ToastProvider } from '@/components/ui/Toast';
@@ -8,20 +9,6 @@ import { getActiveSiteNotice } from '@/lib/actions/launch';
 import { getRecentNotificationsForBell } from '@/lib/queries/notifications';
 import { siteConfig } from '@/config/site';
 import './globals.css';
-
-const bricolage = Bricolage_Grotesque({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -54,7 +41,7 @@ export default async function RootLayout({
     : { items: [], unreadCount: 0 };
 
   return (
-    <html lang="en" className={`${bricolage.variable} ${dmSans.variable}`}>
+    <html lang="en">
       <body className="flex min-h-screen flex-col bg-bone font-sans text-ink antialiased">
         <MotionConfig reducedMotion="user">
           <ToastProvider>

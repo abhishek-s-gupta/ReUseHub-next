@@ -24,6 +24,10 @@
   /* Subtle derived tint strictly from pine for "Available" / "Reused" status badges */
   --color-sage-tint: rgba(15, 61, 54, 0.12);
 
+  /* Self-hosted font variables (loaded via @fontsource-variable in layout.tsx) */
+  --font-display: 'Bricolage Grotesque Variable';
+  --font-sans: 'DM Sans Variable';
+
   /* Typography scale */
   --font-size-hero: clamp(56px, 11.6vw, 168px);
   --font-size-h2: clamp(40px, 6vw, 84px);

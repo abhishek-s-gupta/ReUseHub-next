@@ -62,4 +62,23 @@ test.describe('Phase 1 landing page & navigation', () => {
     expect(marqueeAnimation).toBe('none');
     expect(badgeAnimation).toBe('none');
   });
+
+  test('loads self-hosted Bricolage Grotesque and DM Sans fonts', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const fontInfo = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const loaded = Array.from(document.fonts)
+        .filter((f) => f.status === 'loaded')
+        .map((f) => f.family.replace(/['"]/g, ''));
+      const h1Font = window.getComputedStyle(document.querySelector('h1')!).fontFamily;
+      const bodyFont = window.getComputedStyle(document.body).fontFamily;
+      return { loaded: Array.from(new Set(loaded)), h1Font, bodyFont };
+    });
+
+    expect(fontInfo.loaded).toContain('Bricolage Grotesque Variable');
+    expect(fontInfo.loaded).toContain('DM Sans Variable');
+    expect(fontInfo.h1Font).toContain('Bricolage Grotesque Variable');
+    expect(fontInfo.bodyFont).toContain('DM Sans Variable');
+  });
 });
