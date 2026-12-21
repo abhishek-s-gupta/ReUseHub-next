@@ -48,6 +48,30 @@ describe('static RLS & storage security policy audit', () => {
     );
   });
 
+  it('allows anon SELECT on non-archived items/images while keeping writes restricted to authenticated', () => {
+    const publicMigration = fs.readFileSync(
+      path.join(MIGRATIONS_DIR, '202612210017_public_browse_rls_and_search.sql'),
+      'utf8',
+    );
+    const grantsMigration = fs.readFileSync(
+      path.join(MIGRATIONS_DIR, '202612210018_grant_table_privileges.sql'),
+      'utf8',
+    );
+
+    expect(publicMigration).toMatch(
+      /create policy "items_select_public"\s+on public\.items for select\s+to anon, authenticated/i,
+    );
+    expect(publicMigration).toMatch(
+      /create policy "item_images_select_visible"\s+on public\.item_images for select\s+to anon, authenticated/i,
+    );
+    expect(grantsMigration).toMatch(
+      /grant select on[\s\S]*public\.items[\s\S]*public\.item_images[\s\S]*to anon/i,
+    );
+    expect(grantsMigration).not.toMatch(/grant\s+(all|insert|update|delete)[\s\S]*to anon/i);
+    expect(allSql).not.toMatch(/on public\.items\s+for (insert|update|delete)\s+to anon/i);
+    expect(allSql).not.toMatch(/on public\.item_images\s+for (insert|update|delete)\s+to anon/i);
+  });
+
   it('never allows authenticated or anon users to insert into notifications', () => {
     expect(allSql).not.toMatch(/on public\.notifications\s+for insert/i);
   });

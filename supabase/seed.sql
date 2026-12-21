@@ -56,10 +56,11 @@ begin
   -- User 1: Aarav Sharma (ECS)
   insert into auth.users (
     id, instance_id, aud, role, email, encrypted_password,
-    email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+    email_confirmed_at, confirmation_token, recovery_token, email_change_token_new, email_change,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at
   ) values (
     v_aarav, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-    'aarav@college.edu', v_pw_hash, now(),
+    'aarav@college.edu', v_pw_hash, now(), '', '', '', '',
     '{"provider":"email","providers":["email"]}'::jsonb,
     jsonb_build_object('full_name', 'Aarav Sharma', 'department_id', v_dept_ecs),
     now(), now()
@@ -76,10 +77,11 @@ begin
   -- User 2: Meera Kulkarni (Mechanical)
   insert into auth.users (
     id, instance_id, aud, role, email, encrypted_password,
-    email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+    email_confirmed_at, confirmation_token, recovery_token, email_change_token_new, email_change,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at
   ) values (
     v_meera, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-    'meera@college.edu', v_pw_hash, now(),
+    'meera@college.edu', v_pw_hash, now(), '', '', '', '',
     '{"provider":"email","providers":["email"]}'::jsonb,
     jsonb_build_object('full_name', 'Meera Kulkarni', 'department_id', v_dept_mech),
     now(), now()
@@ -96,10 +98,11 @@ begin
   -- User 3: Rohan Deshmukh (Library Admin)
   insert into auth.users (
     id, instance_id, aud, role, email, encrypted_password,
-    email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+    email_confirmed_at, confirmation_token, recovery_token, email_change_token_new, email_change,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at
   ) values (
     v_rohan, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-    'rohan@college.edu', v_pw_hash, now(),
+    'rohan@college.edu', v_pw_hash, now(), '', '', '', '',
     '{"provider":"email","providers":["email"]}'::jsonb,
     jsonb_build_object('full_name', 'Rohan Deshmukh', 'department_id', v_dept_lib),
     now(), now()
@@ -290,7 +293,7 @@ values
     'a0000000-0000-4000-8000-000000000008',
     '11111111-1111-4111-8111-111111111111',
     'Needed for our mini-project enclosure measurements.',
-    'completed',
+    'approved',
     now() - interval '7 days'
   ),
   (
@@ -314,6 +317,20 @@ values
     now() - interval '6 days'
   )
 on conflict (id) do nothing;
+
+update public.requests
+set status = 'completed'
+where id = 'b0000000-0000-4000-8000-000000000002'
+  and status = 'approved';
+
+update public.categories set estimated_value = 1800 where name = 'Lab kits' and estimated_value = 0;
+update public.categories set estimated_value = 650  where name = 'Textbooks' and estimated_value = 0;
+update public.categories set estimated_value = 1500 where name = 'Electronics' and estimated_value = 0;
+update public.categories set estimated_value = 700  where name = 'Drawing tools' and estimated_value = 0;
+update public.categories set estimated_value = 250  where name = 'Stationery' and estimated_value = 0;
+update public.categories set estimated_value = 1200 where name = 'Calculators' and estimated_value = 0;
+update public.categories set estimated_value = 1400 where name = 'Workshop tools' and estimated_value = 0;
+update public.categories set estimated_value = 600  where name = 'Project materials' and estimated_value = 0;
 
 insert into public.notifications (id, user_id, type, payload, read_at, created_at)
 values

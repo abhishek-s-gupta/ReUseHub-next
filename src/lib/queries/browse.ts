@@ -110,6 +110,47 @@ export async function fetchBrowseItems(params: BrowseParams): Promise<BrowseQuer
   };
 
   try {
+    // Use partial-word & typo-tolerant pg_trgm/prefix search RPC when a search query is present
+    if (params.q) {
+      const rpcRes = await supabase.rpc('search_browse_items', {
+        p_query: params.q,
+        p_category_id: params.category ? Number(params.category) : null,
+        p_department_id: params.department ? Number(params.department) : null,
+        p_condition: params.condition || null,
+        p_sort: params.sort,
+        p_page: params.page,
+        p_page_size: BROWSE_PAGE_SIZE,
+      });
+
+      if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+        const rows = rpcRes.data;
+        const items: BrowseItemRecord[] = rows.map((row) => ({
+          id: row.id,
+          title: row.title,
+          description: row.description,
+          condition: row.condition,
+          pickupSpot: row.pickup_spot,
+          status: row.status,
+          createdAt: row.created_at,
+          categoryName: row.category_name || 'Campus',
+          departmentName: row.department_name || 'Campus',
+          coverUrl: row.cover_path
+            ? supabase.storage.from('item-images').getPublicUrl(row.cover_path).data.publicUrl
+            : null,
+        }));
+        const totalCount = rows[0]?.total_count ?? 0;
+        const totalPages = Math.max(1, Math.ceil(totalCount / BROWSE_PAGE_SIZE));
+
+        return {
+          state: 'ok',
+          items,
+          totalCount,
+          totalPages,
+          page: params.page,
+        };
+      }
+    }
+
     let usedFallbackSearch = false;
     const initialRes = await applyBaseFilters(Boolean(params.q), false);
     let data = initialRes.data;

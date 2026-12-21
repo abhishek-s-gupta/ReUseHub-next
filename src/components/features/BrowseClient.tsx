@@ -471,9 +471,11 @@ export function BrowseClient({
               <h2 className="mt-6 font-display text-2xl font-extrabold tracking-[-0.03em] text-ink">
                 {result.state === 'unconfigured'
                   ? 'No live items yet'
-                  : !isSignedIn && activeFilterCount === 0
-                    ? 'Sign in to browse campus items'
-                    : 'No items match your filters'}
+                  : activeFilterCount > 0
+                    ? 'No results'
+                    : !isSignedIn
+                      ? 'No campus items listed yet'
+                      : 'No items listed yet'}
               </h2>
               <p className="mt-2 max-w-[440px] font-sans text-sm leading-relaxed text-mute">
                 {result.state === 'unconfigured'

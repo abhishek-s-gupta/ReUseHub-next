@@ -265,7 +265,38 @@ begin
     raise exception 'FAIL: Bob bypassed folder restriction via path traversal!';
   end if;
 
-  raise notice 'ALL 16 RLS, TRIGGER, AND STORAGE SECURITY TESTS PASSED';
+  -- Test 17: Anonymous visitors can read non-archived items, cannot read archived items, and cannot insert or update
+  reset role;
+  set local role anon;
+  if not exists (select 1 from public.items where id = v_item_alice_avail) then
+    raise exception 'FAIL: Anon could not read non-archived item!';
+  end if;
+  if exists (select 1 from public.items where id = v_item_alice_arch) then
+    raise exception 'FAIL: Anon read archived item!';
+  end if;
+
+  v_failed := false;
+  begin
+    insert into public.items (owner_id, title, condition, pickup_spot)
+    values (v_alice, 'Anon insert attempt', 'good', 'Library');
+  exception when others then
+    v_failed := true;
+  end;
+  if not v_failed then
+    raise exception 'FAIL: Anon inserted an item!';
+  end if;
+
+  v_failed := false;
+  begin
+    update public.items set title = 'Anon update attempt' where id = v_item_alice_avail;
+  exception when others then
+    v_failed := true;
+  end;
+  if not v_failed then
+    raise exception 'FAIL: Anon updated an item!';
+  end if;
+
+  raise notice 'ALL 17 RLS, TRIGGER, AND STORAGE SECURITY TESTS PASSED';
 end $$;
 
 rollback;

@@ -719,6 +719,30 @@ export interface Database {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      search_browse_items: {
+        Args: {
+          p_query: string;
+          p_category_id?: number | null;
+          p_department_id?: number | null;
+          p_condition?: string | null;
+          p_sort?: string;
+          p_page?: number;
+          p_page_size?: number;
+        };
+        Returns: {
+          id: string;
+          title: string;
+          description: string | null;
+          condition: ItemCondition;
+          pickup_spot: string;
+          status: ItemStatus;
+          created_at: string;
+          category_name: string;
+          department_name: string;
+          cover_path: string | null;
+          total_count: number;
+        }[];
+      };
       approve_request: {
         Args: { p_request_id: string };
         Returns: Json;
