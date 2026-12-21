@@ -49,19 +49,18 @@ Every semester, usable lab kits, textbooks, drawing tools and project materials 
 ## Screens
 
 <!-- Replace with real screenshots from the finished app. Save them in docs/screens -->
+
 | Landing | Browse | Item |
-|:--:|:--:|:--:|
-| <img src="docs/screens/landing.png" width="280" alt="Landing"> | <img src="docs/screens/browse.png" width="280" alt="Browse"> | <img src="docs/screens/item.png" width="280" alt="Item detail"> |
+| :---: | :---: | :---: |
+| `docs/screens/landing.png` | `docs/screens/browse.png` | `docs/screens/item.png` |
 
 | List an item | Dashboard | Impact |
-|:--:|:--:|:--:|
-| <img src="docs/screens/list.png" width="280" alt="List an item"> | <img src="docs/screens/dashboard.png" width="280" alt="Dashboard"> | <img src="docs/screens/impact.png" width="280" alt="Impact"> |
-
-<img src="assets/divider.svg" width="100%" alt="">
+| :---: | :---: | :---: |
+| `docs/screens/list.png` | `docs/screens/dashboard.png` | `docs/screens/impact.png` |
 
 ## Tech stack
 
-<img src="assets/stack.svg" width="100%" alt="Next.js, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Framer Motion, Zod, Playwright, Vitest, Vercel">
+`Next.js` · `TypeScript` · `Tailwind CSS` · `Supabase` · `PostgreSQL` · `Framer Motion` · `Zod` · `Playwright` · `Vitest` · `Vercel`
 
 ## How it works under the hood
 
