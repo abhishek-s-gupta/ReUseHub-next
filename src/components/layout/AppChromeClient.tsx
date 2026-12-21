@@ -34,7 +34,7 @@ export function AppChromeClient({ navbar, footer, children }: AppChromeClientPro
   if (isBareRoute) {
     return (
       <main id="main-content" className="flex-1">
-        {transitioned}
+        {children}
       </main>
     );
   }

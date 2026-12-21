@@ -45,7 +45,7 @@ export function Footer() {
       <div className="mx-auto w-full max-w-container px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand column */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <Link
               href="/"
               aria-label={`${siteConfig.name} home`}
@@ -137,23 +137,39 @@ export function Footer() {
           </nav>
 
           {/* Contact column */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <h2 className="font-sans text-label font-semibold uppercase tracking-[0.08em] text-persimmon">
               Contact
             </h2>
             <div className="mt-3 flex flex-col gap-1 font-sans text-sm text-bone/90">
               <a
                 href={`mailto:${siteConfig.supportEmail}`}
-                className="footer-link inline-flex min-h-[44px] w-fit items-center gap-2 break-all text-bone/90 transition-colors hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-persimmon"
+                className="footer-link inline-flex min-h-[44px] w-fit max-w-full items-center gap-2 text-bone/90 transition-colors [overflow-wrap:anywhere] hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-persimmon"
               >
                 <Mail className="h-4 w-4 shrink-0 text-persimmon" aria-hidden="true" />
                 <span>{siteConfig.supportEmail}</span>
               </a>
               <p className="mt-1 font-semibold text-paper">{siteConfig.college}</p>
-              <p className="flex items-start gap-2 text-xs leading-relaxed text-bone/75">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-persimmon" aria-hidden="true" />
-                <span>{siteConfig.campusLocation}</span>
-              </p>
+              {siteConfig.campusLocation.startsWith('http://') ||
+              siteConfig.campusLocation.startsWith('https://') ? (
+                <a
+                  href={siteConfig.campusLocation}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-link inline-flex min-h-[44px] w-fit items-center gap-2 text-xs text-bone/85 transition-colors hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-persimmon"
+                >
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-persimmon" aria-hidden="true" />
+                  <span>View on map</span>
+                </a>
+              ) : (
+                <p className="flex items-start gap-2 text-xs leading-relaxed text-bone/75">
+                  <MapPin
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-persimmon"
+                    aria-hidden="true"
+                  />
+                  <span>{siteConfig.campusLocation}</span>
+                </p>
+              )}
               <div className="mt-1">
                 <ReportProblemButton />
               </div>

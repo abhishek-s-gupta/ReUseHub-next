@@ -85,10 +85,9 @@ export async function getWantedPosts(params: {
       supabase.from('categories').select('id, name').order('name', { ascending: true }),
     ]);
 
-    let query = supabase
-      .from('wanted_posts')
-      .select(
-        `
+    const isSignedIn = Boolean(authData.user);
+    const selectClause = isSignedIn
+      ? `
         id,
         title,
         description,
@@ -101,9 +100,23 @@ export async function getWantedPosts(params: {
         categories ( name ),
         profiles ( full_name ),
         wanted_offers ( id )
-        `,
-        { count: 'exact' },
-      )
+        `
+      : `
+        id,
+        title,
+        description,
+        category_id,
+        needed_by,
+        status,
+        expires_at,
+        created_at,
+        author_id,
+        categories ( name )
+        `;
+
+    let query = supabase
+      .from('wanted_posts')
+      .select(selectClause, { count: 'exact' })
       .eq('status', 'open')
       .gt('expires_at', new Date().toISOString())
       .order('created_at', { ascending: false })
@@ -144,8 +157,8 @@ export async function getWantedPosts(params: {
         created_at: string;
         author_id: string;
         categories: RelName | RelName[] | null;
-        profiles: RelProfile | RelProfile[] | null;
-        wanted_offers: Array<{ id: string }> | null;
+        profiles?: RelProfile | RelProfile[] | null;
+        wanted_offers?: Array<{ id: string }> | null;
       };
       return {
         id: row.id,
@@ -158,8 +171,8 @@ export async function getWantedPosts(params: {
         expiresAt: row.expires_at,
         createdAt: row.created_at,
         authorId: row.author_id,
-        authorName: pickFullName(row.profiles, 'Member'),
-        offerCount: row.wanted_offers?.length ?? 0,
+        authorName: isSignedIn ? pickFullName(row.profiles, 'Member') : 'Campus member',
+        offerCount: isSignedIn ? (row.wanted_offers?.length ?? 0) : 0,
       };
     });
 

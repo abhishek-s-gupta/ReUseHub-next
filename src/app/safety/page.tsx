@@ -22,7 +22,7 @@ const PICKUP_TIPS = [
   {
     icon: MapPin,
     title: 'Meet in public campus spots',
-    body: `Pick busy, well-known places like ${siteConfig.campusLocation}, department offices, or lab block lobbies.`,
+    body: 'Pick busy, well-known places like the library desk, main canteen plaza, department offices, or lab block lobbies.',
   },
   {
     icon: Sun,

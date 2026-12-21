@@ -1,10 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { siteConfig } from '@/config/site';
 import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { siteConfig } from '@/config/site';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getAllowedEmailDomain } from '@/lib/supabase/env';
+import { checkRateLimit } from '@/lib/utils/rate-limit';
 import {
   createSignUpSchema,
   mapAuthErrorMessage,
@@ -110,6 +112,22 @@ export async function getDepartmentsForSignUp(): Promise<{
   }
 }
 
+const AUTH_REQUEST_TIMEOUT_MS = 12_000;
+
+async function withAuthTimeout<T>(promise: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), AUTH_REQUEST_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function signInAction(input: SignInInput): Promise<AuthActionResult> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) {
@@ -134,10 +152,12 @@ export async function signInAction(input: SignInInput): Promise<AuthActionResult
   }
 
   try {
-    const { error } = await supabase.auth.signInWithPassword({
-      email: parsed.data.email,
-      password: parsed.data.password,
-    });
+    const { error } = await withAuthTimeout(
+      supabase.auth.signInWithPassword({
+        email: parsed.data.email,
+        password: parsed.data.password,
+      }),
+    );
 
     if (error) {
       return {
@@ -150,6 +170,68 @@ export async function signInAction(input: SignInInput): Promise<AuthActionResult
     return {
       ok: true,
       redirectTo: sanitizeRedirectPath(parsed.data.next, '/dashboard'),
+    };
+  } catch (err) {
+    const raw = err instanceof Error ? err.message : '';
+    return {
+      ok: false,
+      error: mapAuthErrorMessage(raw || 'network'),
+    };
+  }
+}
+
+export async function resendConfirmationEmailAction(
+  emailInput: string,
+  nextRaw?: string,
+): Promise<AuthActionResult> {
+  const parsed = z.string().trim().email('Enter your college email first.').safeParse(emailInput);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Enter a valid email address.',
+    };
+  }
+
+  const email = parsed.data.toLowerCase();
+  const rate = checkRateLimit(`resend-confirm:${email}`, 3, 900_000);
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      error: 'Too many confirmation email requests. Please wait a few minutes and try again.',
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return {
+      ok: false,
+      error: 'Supabase is not configured yet.',
+    };
+  }
+
+  const nextPath = sanitizeRedirectPath(nextRaw, '/dashboard');
+
+  try {
+    const { error } = await withAuthTimeout(
+      supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: {
+          emailRedirectTo: `${siteConfig.url}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+        },
+      }),
+    );
+
+    if (error) {
+      return {
+        ok: false,
+        error: mapAuthErrorMessage(error.message),
+      };
+    }
+
+    return {
+      ok: true,
+      message: `Confirmation link sent to ${email}. Check your inbox and spam folder.`,
     };
   } catch (err) {
     const raw = err instanceof Error ? err.message : '';
@@ -201,7 +283,7 @@ export async function signUpAction(input: SignUpFormValues): Promise<AuthActionR
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
-        emailRedirectTo: `${siteUrl}/sign-in?next=${encodeURIComponent(nextPath)}`,
+        emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(nextPath)}`,
         data: {
           full_name: parsed.data.fullName,
           department_id: parsedDepartmentId ? String(parsedDepartmentId) : undefined,

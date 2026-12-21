@@ -1,32 +1,52 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2, MailCheck } from 'lucide-react';
 import { Button, Input, useToast } from '@/components/ui';
-import { signInAction } from '@/lib/actions/auth';
+import { resendConfirmationEmailAction, signInAction } from '@/lib/actions/auth';
 import { signInSchema, type SignInInput } from '@/lib/validators/auth';
 
 export interface SignInFormProps {
   nextPath: string;
   allowedDomain: string;
   supabaseConfigured: boolean;
+  initialErrorCode?: string;
+  initialError?: string;
 }
 
-export function SignInForm({ nextPath, allowedDomain, supabaseConfigured }: SignInFormProps) {
+const CLIENT_SIGN_IN_TIMEOUT_MS = 15_000;
+
+function isExpiredLinkParam(errorCode?: string, error?: string): boolean {
+  return errorCode === 'otp_expired' || error === 'access_denied';
+}
+
+export function SignInForm({
+  nextPath,
+  allowedDomain,
+  supabaseConfigured,
+  initialErrorCode,
+  initialError,
+}: SignInFormProps) {
   const router = useRouter();
   const { toast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [linkExpired, setLinkExpired] = useState<boolean>(() =>
+    isExpiredLinkParam(initialErrorCode, initialError),
+  );
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
     setError,
-    formState: { errors, isSubmitting },
+    getValues,
+    formState: { errors },
   } = useForm<SignInInput>({
     resolver: zodResolver(signInSchema),
     defaultValues: {
@@ -36,13 +56,35 @@ export function SignInForm({ nextPath, allowedDomain, supabaseConfigured }: Sign
     },
   });
 
-  const busy = isPending || isSubmitting;
+  // Supabase often appends #error=access_denied&error_code=otp_expired in the URL hash fragment
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hash = window.location.hash;
+    if (!hash || hash.length < 2) return;
+    const hashParams = new URLSearchParams(hash.slice(1));
+    const hashCode = hashParams.get('error_code') ?? undefined;
+    const hashError = hashParams.get('error') ?? undefined;
+    if (isExpiredLinkParam(hashCode, hashError)) {
+      setLinkExpired(true);
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
 
-  const onSubmit = (values: SignInInput) => {
+  const busy = isSigningIn || isResending;
+
+  const onSubmit = async (values: SignInInput) => {
     setServerError(null);
+    setResendMessage(null);
+    setIsSigningIn(true);
 
-    startTransition(async () => {
-      const result = await signInAction({ ...values, next: nextPath });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const result = await Promise.race([
+        signInAction({ ...values, next: nextPath }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error('timeout')), CLIENT_SIGN_IN_TIMEOUT_MS);
+        }),
+      ]);
 
       if (!result.ok) {
         if (result.fieldErrors?.email) {
@@ -53,6 +95,9 @@ export function SignInForm({ nextPath, allowedDomain, supabaseConfigured }: Sign
         }
         const message = result.error ?? 'Unable to sign in. Please try again.';
         setServerError(message);
+        if (message.toLowerCase().includes('confirm your college email')) {
+          setLinkExpired(true);
+        }
         return;
       }
 
@@ -63,7 +108,44 @@ export function SignInForm({ nextPath, allowedDomain, supabaseConfigured }: Sign
       });
       router.push(result.redirectTo ?? nextPath);
       router.refresh();
-    });
+    } catch (err) {
+      const isTimeout = err instanceof Error && err.message === 'timeout';
+      setServerError(
+        isTimeout
+          ? 'Sign-in timed out while contacting the campus server. Please check your connection and try again.'
+          : 'Unable to reach the campus server right now. Please try again.',
+      );
+    } finally {
+      if (timer) clearTimeout(timer);
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    setServerError(null);
+    setResendMessage(null);
+    const email = getValues('email').trim();
+    if (!email) {
+      setError('email', { message: 'Enter your college email above, then click Resend.' });
+      return;
+    }
+
+    setIsResending(true);
+    try {
+      const result = await resendConfirmationEmailAction(email, nextPath);
+      if (!result.ok) {
+        setServerError(result.error ?? 'Could not resend confirmation email.');
+        return;
+      }
+      const msg =
+        result.message ?? `Confirmation link sent to ${email}. Check your inbox and spam folder.`;
+      setResendMessage(msg);
+      toast({ title: 'Confirmation sent', description: msg, variant: 'success' });
+    } catch {
+      setServerError('Could not resend confirmation email right now. Please try again.');
+    } finally {
+      setIsResending(false);
+    }
   };
 
   const signUpHref =
@@ -94,6 +176,46 @@ export function SignInForm({ nextPath, allowedDomain, supabaseConfigured }: Sign
             <code className="rounded bg-paper px-1 py-0.5 text-xs">.env.local</code> to enable live
             sign-in.
           </p>
+        </div>
+      ) : null}
+
+      {linkExpired ? (
+        <div
+          role="alert"
+          className="mt-6 flex flex-col gap-3 rounded-input border border-butter bg-butter/40 p-4 font-sans text-sm text-ink"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <p className="font-medium">This confirmation link has expired or was already used.</p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={handleResendConfirmation}
+            className="w-fit"
+          >
+            {isResending ? (
+              <Loader2
+                className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+            ) : (
+              <MailCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>{isResending ? 'Sending…' : 'Resend confirmation email'}</span>
+          </Button>
+        </div>
+      ) : null}
+
+      {resendMessage ? (
+        <div
+          role="status"
+          className="mt-4 flex items-start gap-2.5 rounded-input border border-pine/30 bg-pine/10 p-3.5 font-sans text-sm text-ink"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
+          <p>{resendMessage}</p>
         </div>
       ) : null}
 
@@ -129,7 +251,7 @@ export function SignInForm({ nextPath, allowedDomain, supabaseConfigured }: Sign
         />
 
         <Button type="submit" variant="primary" size="lg" disabled={busy} className="mt-2 w-full">
-          {busy ? (
+          {isSigningIn ? (
             <>
               <Loader2
                 className="h-4 w-4 animate-spin motion-reduce:animate-none"

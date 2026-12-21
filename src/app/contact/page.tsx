@@ -77,7 +77,21 @@ export default function ContactPage() {
                   <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-paper/70">
                     Campus location
                   </dt>
-                  <dd className="mt-0.5 text-paper/85">{siteConfig.campusLocation}</dd>
+                  <dd className="mt-0.5 text-paper/85">
+                    {siteConfig.campusLocation.startsWith('http://') ||
+                    siteConfig.campusLocation.startsWith('https://') ? (
+                      <a
+                        href={siteConfig.campusLocation}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-paper underline decoration-persimmon underline-offset-4 hover:text-butter focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
+                      >
+                        View on map
+                      </a>
+                    ) : (
+                      siteConfig.campusLocation
+                    )}
+                  </dd>
                 </div>
               </div>
             </dl>

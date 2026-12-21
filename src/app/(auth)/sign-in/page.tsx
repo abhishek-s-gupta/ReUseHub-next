@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 interface SignInPageProps {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; error_code?: string }>;
 }
 
 export default async function SignInPage({ searchParams }: SignInPageProps) {
@@ -24,6 +24,8 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
         nextPath={nextPath}
         allowedDomain={allowedDomain}
         supabaseConfigured={supabaseConfigured}
+        initialErrorCode={params.error_code}
+        initialError={params.error}
       />
     </AuthShell>
   );

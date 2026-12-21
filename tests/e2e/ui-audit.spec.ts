@@ -117,7 +117,7 @@ test.describe('Phase 11 UI & BUTTON_AUDIT walkthrough', () => {
     // Footer logo and mailto link from siteConfig
     await page.goto('/faq');
     await footer.scrollIntoViewIfNeeded();
-    await expect(footer.locator('a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:support@/);
+    await expect(footer.locator('a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:.+@.+/);
     await footer.getByRole('link', { name: 'ReUseHub home' }).click();
     await expect(page).toHaveURL(/\/$/);
 

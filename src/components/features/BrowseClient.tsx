@@ -304,9 +304,7 @@ export function BrowseClient({
                   })}
                 </ul>
               ) : (
-                <p className="mt-2 font-sans text-xs text-mute">
-                  Categories load from Supabase once connected.
-                </p>
+                <p className="mt-2 font-sans text-xs text-mute">No categories available yet.</p>
               )}
             </div>
 
