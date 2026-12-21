@@ -8,6 +8,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, MailCheck } from 'lucide-react';
 import { Button, Input, useToast } from '@/components/ui';
 import { resendConfirmationEmailAction, signInAction } from '@/lib/actions/auth';
+import {
+  clearGuestModeCookie,
+  enableGuestModeCookie,
+  resolveGuestDestination,
+} from '@/lib/utils/guest';
 import { signInSchema, type SignInInput } from '@/lib/validators/auth';
 
 export interface SignInFormProps {
@@ -101,6 +106,7 @@ export function SignInForm({
         return;
       }
 
+      clearGuestModeCookie();
       toast({
         title: 'Welcome back',
         description: 'Redirecting to your campus hub.',
@@ -265,6 +271,35 @@ export function SignInForm({
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </>
           )}
+        </Button>
+
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="h-px flex-1 bg-sand" />
+          <span className="font-sans text-xs font-medium uppercase tracking-wider text-mute">
+            or
+          </span>
+          <span aria-hidden="true" className="h-px flex-1 bg-sand" />
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          disabled={busy}
+          className="w-full"
+          onClick={() => {
+            enableGuestModeCookie();
+            toast({
+              title: 'Browsing as guest',
+              description:
+                'Explore listings, wanted posts, and campus impact. Sign in anytime to list or request.',
+              variant: 'default',
+            });
+            router.push(resolveGuestDestination(nextPath));
+            router.refresh();
+          }}
+        >
+          Continue as guest
         </Button>
       </form>
 

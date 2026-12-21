@@ -21,6 +21,7 @@ import { NotificationBell } from '@/components/features/NotificationBell';
 import { siteConfig } from '@/config/site';
 import { signOutAction, type CurrentUserSummary } from '@/lib/actions/auth';
 import type { NotificationRecord } from '@/lib/queries/notifications';
+import { hasGuestModeCookie } from '@/lib/utils/guest';
 import { cn } from '@/lib/utils';
 
 interface NavItem {
@@ -49,8 +50,13 @@ export function Navbar({ user = null, notifications }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [guestMode, setGuestMode] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    setGuestMode(!user && hasGuestModeCookie());
+  }, [user, pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -272,12 +278,19 @@ export function Navbar({ user = null, notifications }: NavbarProps) {
               </div>
             </div>
           ) : (
-            <Link
-              href="/sign-in"
-              className={getButtonClasses({ variant: 'dark', size: 'sm', className: 'ml-1 px-6' })}
-            >
-              Sign in
-            </Link>
+            <div className="ml-1 flex items-center gap-2">
+              {guestMode ? (
+                <span className="inline-flex min-h-[32px] items-center rounded-pill border border-sand bg-paper px-3 font-sans text-xs font-semibold text-mute">
+                  Guest
+                </span>
+              ) : null}
+              <Link
+                href="/sign-in"
+                className={getButtonClasses({ variant: 'dark', size: 'sm', className: 'px-6' })}
+              >
+                Sign in
+              </Link>
+            </div>
           )}
         </nav>
 

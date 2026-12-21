@@ -71,6 +71,10 @@ test.describe('Phase 11 UI & BUTTON_AUDIT walkthrough', () => {
 
     await page.getByRole('link', { name: /create an account/i }).click();
     await expect(page).toHaveURL(/\/sign-up$/);
+
+    await page.goto('/sign-in?next=%2Fdashboard');
+    await page.getByRole('button', { name: /continue as guest/i }).click();
+    await expect(page).toHaveURL(/\/browse$/);
   });
 
   test('mobile drawer opens and closes cleanly on 390px viewport', async ({ page, viewport }) => {
