@@ -7,13 +7,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, MailCheck } from 'lucide-react';
 import { Button, Input, useToast } from '@/components/ui';
-import { resendConfirmationEmailAction, signInAction } from '@/lib/actions/auth';
+import { resendConfirmationEmailAction } from '@/lib/actions/auth';
 import {
   clearGuestModeCookie,
   enableGuestModeCookie,
   resolveGuestDestination,
 } from '@/lib/utils/guest';
-import { signInSchema, type SignInInput } from '@/lib/validators/auth';
+import { signInSchema, type AuthActionResult, type SignInInput } from '@/lib/validators/auth';
 
 export interface SignInFormProps {
   nextPath: string;
@@ -82,14 +82,18 @@ export function SignInForm({
     setResendMessage(null);
     setIsSigningIn(true);
 
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CLIENT_SIGN_IN_TIMEOUT_MS);
+
     try {
-      const result = await Promise.race([
-        signInAction({ ...values, next: nextPath }),
-        new Promise<never>((_, reject) => {
-          timer = setTimeout(() => reject(new Error('timeout')), CLIENT_SIGN_IN_TIMEOUT_MS);
-        }),
-      ]);
+      const response = await fetch('/api/auth/sign-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...values, next: nextPath }),
+        signal: controller.signal,
+      });
+
+      const result = (await response.json()) as AuthActionResult;
 
       if (!result.ok) {
         if (result.fieldErrors?.email) {
@@ -115,14 +119,15 @@ export function SignInForm({
       router.push(result.redirectTo ?? nextPath);
       router.refresh();
     } catch (err) {
-      const isTimeout = err instanceof Error && err.message === 'timeout';
+      const isTimeout =
+        err instanceof Error && (err.name === 'AbortError' || err.message === 'timeout');
       setServerError(
         isTimeout
           ? 'Sign-in timed out while contacting the campus server. Please check your connection and try again.'
           : 'Unable to reach the campus server right now. Please try again.',
       );
     } finally {
-      if (timer) clearTimeout(timer);
+      clearTimeout(timer);
       setIsSigningIn(false);
     }
   };
