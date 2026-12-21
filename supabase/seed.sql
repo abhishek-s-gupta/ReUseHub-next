@@ -3,7 +3,7 @@
 -- Idempotent: safe to re-run without creating duplicate rows.
 --
 -- Demo accounts (LOCAL DEV ONLY — do not use these credentials in production):
---   1. aarav@college.edu  / ReUseHubDemo!2026  (ECS member)
+--   1. ayushi@college.edu / Ayushi@2007        (ECS member)
 --   2. meera@college.edu  / ReUseHubDemo!2026  (Mechanical member)
 --   3. rohan@college.edu  / ReUseHubDemo!2026  (Library / Admin)
 
@@ -41,9 +41,10 @@ on conflict (name) do nothing;
 -- ---------------------------------------------------------------------------
 do $$
 declare
-  v_aarav uuid := '11111111-1111-4111-8111-111111111111';
+  v_ayushi uuid := '11111111-1111-4111-8111-111111111111';
   v_meera uuid := '22222222-2222-4222-8222-222222222222';
   v_rohan uuid := '33333333-3333-4333-8333-333333333333';
+  v_ayushi_pw_hash text := crypt('Ayushi@2007', gen_salt('bf'));
   v_pw_hash text := crypt('ReUseHubDemo!2026', gen_salt('bf'));
   v_dept_ecs int;
   v_dept_mech int;
@@ -53,24 +54,24 @@ begin
   select id into v_dept_mech from public.departments where name = 'Mechanical';
   select id into v_dept_lib from public.departments where name = 'Library';
 
-  -- User 1: Aarav Sharma (ECS)
+  -- User 1: Ayushi Sharma (ECS)
   insert into auth.users (
     id, instance_id, aud, role, email, encrypted_password,
     email_confirmed_at, confirmation_token, recovery_token, email_change_token_new, email_change,
     raw_app_meta_data, raw_user_meta_data, created_at, updated_at
   ) values (
-    v_aarav, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-    'aarav@college.edu', v_pw_hash, now(), '', '', '', '',
+    v_ayushi, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+    'ayushi@college.edu', v_ayushi_pw_hash, now(), '', '', '', '',
     '{"provider":"email","providers":["email"]}'::jsonb,
-    jsonb_build_object('full_name', 'Aarav Sharma', 'department_id', v_dept_ecs),
+    jsonb_build_object('full_name', 'Ayushi Sharma', 'department_id', v_dept_ecs),
     now(), now()
   ) on conflict (id) do nothing;
 
   insert into auth.identities (
     id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
   ) values (
-    v_aarav, v_aarav, v_aarav::text,
-    jsonb_build_object('sub', v_aarav::text, 'email', 'aarav@college.edu'),
+    v_ayushi, v_ayushi, v_ayushi::text,
+    jsonb_build_object('sub', v_ayushi::text, 'email', 'ayushi@college.edu'),
     'email', now(), now(), now()
   ) on conflict (id) do nothing;
 
@@ -118,7 +119,7 @@ begin
 
   -- Promote Rohan to campus admin for moderation testing
   update public.profiles set role = 'admin', department_id = v_dept_lib where id = v_rohan;
-  update public.profiles set department_id = v_dept_ecs where id = v_aarav;
+  update public.profiles set department_id = v_dept_ecs where id = v_ayushi;
   update public.profiles set department_id = v_dept_mech where id = v_meera;
 end $$;
 

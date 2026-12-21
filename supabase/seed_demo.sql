@@ -4,7 +4,7 @@
 -- Idempotent: safe to re-run before every rehearsal/demo.
 --
 -- DEMO ACCOUNTS ONLY (NEVER use in real production):
---   Owner / Presenter 1: aarav@college.edu  / ReUseHubDemo!2026 (ECS member)
+--   Owner / Presenter 1: ayushi@college.edu / Ayushi@2007 (ECS member)
 --   Requester / User 2:  meera@college.edu  / ReUseHubDemo!2026 (Mechanical member)
 --   Admin / Moderator:   rohan@college.edu  / ReUseHubDemo!2026 (Library admin)
 

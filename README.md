@@ -101,7 +101,7 @@ Trigger with `Authorization: Bearer <DAILY_DIGEST_SECRET>`. While `ENABLE_DAILY_
 
 Demo accounts seeded in `supabase/seed.sql` (**local dev only**):
 
-- `aarav@college.edu` / `ReUseHubDemo!2026` (ECS member)
+- `ayushi@college.edu` / `Ayushi@2007` (ECS member)
 - `meera@college.edu` / `ReUseHubDemo!2026` (Mechanical member)
 - `rohan@college.edu` / `ReUseHubDemo!2026` (Library admin)
 

@@ -6,7 +6,7 @@
 
 1. Ensure migrations `0001–0010`, `supabase/seed.sql`, and `supabase/seed_demo.sql` are applied.
 2. Open **two browser windows** side by side (or one normal + one incognito):
-   - **Window A (Owner — Aarav):** Signed in as `aarav@college.edu` / `ReUseHubDemo!2026`.
+   - **Window A (Owner — Ayushi):** Signed in as `ayushi@college.edu` / `Ayushi@2007`.
    - **Window B (Requester — Meera):** Signed in as `meera@college.edu` / `ReUseHubDemo!2026`.
 3. Have a sample photo ready on Desktop for the live listing step.
 4. Optional **Admin tab:** Signed in as `rohan@college.edu` / `ReUseHubDemo!2026`.
