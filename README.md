@@ -10,7 +10,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-16130F?style=for-the-badge&logo=supabase&logoColor=F4D35E)
 ![License](https://img.shields.io/badge/license-MIT-F4D35E?style=for-the-badge&labelColor=16130F)
 
-**[Live demo](https://YOUR-LIVE-LINK)** &nbsp;·&nbsp; **[Demo video](https://YOUR-VIDEO-LINK)** &nbsp;·&nbsp; **[Docs](docs/)** &nbsp;·&nbsp; **[Report a bug](../../issues)**
+**[Live demo](https://re-use-hub-next.vercel.app/)** &nbsp;·&nbsp; **[Demo video](https://YOUR-VIDEO-LINK)** &nbsp;·&nbsp; **[Docs](docs/)** &nbsp;·&nbsp; **[Report a bug](../../issues)**
 
 </div>
 
